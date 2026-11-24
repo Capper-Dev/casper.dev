@@ -1,88 +1,85 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { siteUrl } from "@/lib/content";
 import "./globals.css";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
 	subsets: ["latin"],
-	display: "swap",
 });
 
 const geistMono = Geist_Mono({
 	variable: "--font-geist-mono",
 	subsets: ["latin"],
-	display: "swap",
 });
 
+const title = "Casper Truberg - Self-Taught Developer Portfolio";
+const description =
+	"Hi, I'm Casper Truberg, a self-taught developer building modern web apps with React, TypeScript, and Next.js. Welcome to my portfolio.";
+
 export const viewport: Viewport = {
-	width: "device-width",
-	initialScale: 1,
 	themeColor: "#0a0a0a",
+	colorScheme: "dark",
 };
 
 export const metadata: Metadata = {
-	metadataBase: new URL("https://www.casper.dev"),
+	metadataBase: new URL(siteUrl),
 	title: {
-		default: "casper.dev",
+		default: title,
 		template: "%s | casper.dev",
 	},
-	description:
-		"Self-taught developer building with React, TypeScript, and Next.js",
-	keywords:
-		"hobby programmer, React, TypeScript, Next.js, web development, Casper Truberg, portfolio, developer",
-	authors: [{ name: "Casper Truberg", url: "https://www.casper.dev" }],
+	description,
+	keywords: [
+		"Casper Truberg",
+		"portfolio",
+		"self-taught developer",
+		"React developer",
+		"TypeScript",
+		"Next.js",
+		"web development",
+		"Denmark",
+	],
+	authors: [{ name: "Casper Truberg", url: siteUrl }],
 	creator: "Casper Truberg",
-	publisher: "Casper Truberg",
-	formatDetection: {
-		telephone: false,
-	},
+	formatDetection: { telephone: false },
+	alternates: { canonical: "/" },
 	openGraph: {
 		type: "website",
 		siteName: "casper.dev",
-		url: "https://www.casper.dev",
+		url: "/",
 		locale: "en_US",
-		images: [
-			{
-				url: "/opengraph-image",
-				width: 1200,
-				height: 630,
-				alt: "casper.dev - Casper Truberg's portfolio",
-			},
-		],
+		title,
+		description,
 	},
 	twitter: {
 		card: "summary_large_image",
-		images: ["/opengraph-image"],
-	},
-	robots: {
-		index: true,
-		follow: true,
-		googleBot: {
-			index: true,
-			follow: true,
-		},
+		title,
+		description,
 	},
 };
 
-export default function RootLayout({
-	children,
-}: {
-	children: React.ReactNode;
-}) {
+const personSchema = {
+	"@context": "https://schema.org",
+	"@type": "Person",
+	name: "Casper Truberg",
+	url: siteUrl,
+	jobTitle: "Developer & Designer",
+	address: { "@type": "PostalAddress", addressCountry: "DK" },
+	sameAs: ["https://github.com/Capper-Dev"],
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
-		<html lang="en">
-			<head>
-				<link rel="preconnect" href="https://cdn.jsdelivr.net" />
-				<link
-					rel="preconnect"
-					href="https://cdn.jsdelivr.net"
-					crossOrigin="anonymous"
-				/>
-			</head>
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} bg-[#0a0a0a] text-neutral-100 antialiased`}
-			>
+		<html
+			lang="en"
+			className={`${geistSans.variable} ${geistMono.variable} bg-[#0a0a0a]`}
+		>
+			<body className="font-sans text-neutral-100 antialiased">
 				{children}
+				<script
+					type="application/ld+json"
+					dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+				/>
 			</body>
 		</html>
 	);

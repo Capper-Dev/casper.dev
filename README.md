@@ -1,26 +1,19 @@
-# 🧑‍💻 My Portfolio
+# casper.dev
 
-Hey! I'm Casper — a self-taught hobby programmer who loves building cool things with React and Tailwind. This is my personal portfolio where I showcase some of my favorite projects and share a bit about myself.
+My personal portfolio: a single, fast, fully static page listing what I've built.
 
-## 🛠️ Built With
+## Stack
 
-- React + TypeScript
-- Tailwind CSS
-- Framer Motion
-- Lucide Icons
-- Next.js (app router)
+- Next.js 16 (App Router, every route prerendered as static)
+- React 19 Server Components, no client-side JavaScript of its own
+- Tailwind CSS 4
+- Biome + Bun
 
-## 🚀 Features
+## Development
 
-- Clean, multi-page layout
-- Minimal bottom navigation (mobile-inspired)
-- Smooth animations with Framer Motion
-- Responsive design
+```bash
+bun install
+bun run dev
+```
 
-## 📬 Want to say hi?
-
-Find the contact page or shoot me an email!
-
----
-
-This is mostly just for fun and learning — not trying to be perfect, just trying to improve 🙂
+Projects and contact links live in `src/lib/content.ts`.

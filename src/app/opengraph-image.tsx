@@ -8,64 +8,36 @@ export default function Image() {
 	return new ImageResponse(
 		<div
 			style={{
-				background: "linear-gradient(135deg, #0a0a0a 0%, #111111 50%, #0a0a0a 100%)",
+				background: "#0a0a0a",
 				width: "100%",
 				height: "100%",
 				display: "flex",
 				flexDirection: "column",
-				alignItems: "center",
-				justifyContent: "center",
+				justifyContent: "space-between",
+				padding: 96,
 				fontFamily: "sans-serif",
-				position: "relative",
 			}}
 		>
-			<div
-				style={{
-					position: "absolute",
-					inset: 0,
-					backgroundImage:
-						"linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
-					backgroundSize: "60px 60px",
-				}}
-			/>
-
-			<div
-				style={{
-					fontSize: 96,
-					fontWeight: 700,
-					background: "linear-gradient(180deg, #ffffff 0%, #a3a3a3 100%)",
-					backgroundClip: "text",
-					color: "transparent",
-					letterSpacing: "-2px",
-					lineHeight: 1,
-					marginBottom: 24,
-				}}
-			>
-				Casper
+			<div style={{ display: "flex", flexDirection: "column" }}>
+				<div
+					style={{
+						fontSize: 144,
+						fontWeight: 700,
+						color: "#f5f5f5",
+						letterSpacing: "-6px",
+						lineHeight: 1,
+					}}
+				>
+					casper
+				</div>
+				<div style={{ marginTop: 28, fontSize: 36, color: "#737373" }}>
+					developer &amp; designer from denmark
+				</div>
 			</div>
-
-			<div
-				style={{
-					fontSize: 28,
-					color: "#737373",
-					letterSpacing: "0.05em",
-					textTransform: "uppercase",
-				}}
-			>
-				Self-Taught Developer
-			</div>
-
-			<div
-				style={{
-					marginTop: 48,
-					fontSize: 22,
-					color: "#404040",
-					letterSpacing: "0.1em",
-				}}
-			>
-				casper.dev
+			<div style={{ fontSize: 24, color: "#525252", letterSpacing: "0.2em" }}>
+				CASPER.DEV
 			</div>
 		</div>,
-		{ ...size },
+		size,
 	);
 }

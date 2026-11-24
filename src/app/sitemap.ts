@@ -1,16 +1,13 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-	const baseUrl = "https://www.casper.dev";
-
-	const staticPages = [
+	return [
 		{
-			url: baseUrl,
+			url: siteUrl,
 			lastModified: new Date(),
-			changeFrequency: "monthly" as const,
+			changeFrequency: "monthly",
 			priority: 1,
 		},
 	];
-
-	return [...staticPages];
 }
