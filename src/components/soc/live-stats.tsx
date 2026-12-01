@@ -200,10 +200,10 @@ export function LiveStats({
 					<p className="text-muted mt-4 text-xs">
 						<RichText text={live.tacticsNote} />{" "}
 						<a
-							href="#tuning"
+							href={live.tacticsLink.href}
 							className="text-neutral-400 underline decoration-neutral-700 underline-offset-2 transition-colors duration-200 hover:text-white focus-visible:text-white"
 						>
-							se tuning-casen
+							{live.tacticsLink.label}
 						</a>
 					</p>
 				</div>

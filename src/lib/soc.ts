@@ -34,17 +34,14 @@ type SectionMeta = {
 	explain?: Explain;
 };
 
+export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
+
+export type Severity = (typeof SEVERITIES)[number];
+
 export type Comparison = {
 	label: string;
-	before: number;
-	after: number | null;
+	severities: Severity[];
 	tone?: Tone;
-};
-
-type SeverityRow = {
-	severity: string;
-	before: number;
-	after: number | null;
 };
 
 type Stat = {
@@ -173,6 +170,14 @@ export const sections = {
 			what: "Sådan kommer tallene i live-sektionen fra SOC'et til den her side.",
 			why: "Kunne hjemmesiden forbinde til SOC'et, ville den være en vej ind.",
 			how: "Hjemmesiden spørger aldrig SOC'et om noget. SOC'et laver [[push]] af signerede tal, udgående og én gang i timen. Der er ingen indgående forbindelse til serveren, og jeg har ikke åbnet nogen port til det.",
+		},
+	},
+	ai: {
+		title: "ai-assisteret triage",
+		explain: {
+			what: "Jeg bruger Claude til at hjælpe med at lede i mine alerts, men med så lidt adgang som overhovedet muligt.",
+			why: "Alert-data indeholder tekst, en angriber kan styre, fx kommandolinjer og filnavne. En AI, der både læser den og kan skrive i SOC'et, kunne via [[prompt-injection|prompt injection]] blive bedt om at skjule et angreb, fx med en level 0-regel.",
+			how: "[[least-privilege|Least privilege]]: en låst SSH-nøgle, read-only brugere og ingen nye porte. AI'en analyserer, og et menneske beslutter ([[human-in-the-loop]]).",
 		},
 	},
 	fixed: {
@@ -331,7 +336,8 @@ export const architecture = {
 
 export const live = {
 	tacticsNote:
-		"Command and Control var domineret af en false positive (PowerShell policy-test), som nu er tunet væk. Tallet falder, efterhånden som de gamle alerts glider ud af 7-dagesvinduet.",
+		"Command and Control og Lateral Movement var domineret af kendte, harmløse kilder (PowerShell policy-test og .NET NGEN), som nu er tunet væk. Tallene falder, efterhånden som de gamle alerts glider ud af 7-dagesvinduet.",
+	tacticsLink: { href: "#lateral-movement", label: "se triage-casen" },
 	footer:
 		"Aggregerede tal, forsinket mindst 1 time. Signeret med Ed25519 på SOC-serveren og verificeret her før visning. Hjemmesiden har ingen forbindelse ind til SOC'et.",
 	hints: {
@@ -355,21 +361,30 @@ export const live = {
 };
 
 export const vulnerabilities = {
-	baseline:
-		"Baseline 1. december 2026 før patching (soc-01 og desktop): 3.408 fund i alt, heraf 678 uden score.",
-	comparisons: [
-		{ label: "critical", before: 125, after: 68, tone: "alert" },
-		{ label: "fund med score", before: 2730, after: 1530 },
-	] satisfies Comparison[],
+	baseline: {
+		critical: 125,
+		high: 1087,
+		medium: 1476,
+		low: 42,
+	} satisfies Record<Severity, number>,
+	unscored: 678,
+	baselineNote:
+		"Baseline er målt 1. december 2026 før patching og dækker kun soc-01 og desktop: 3.408 fund i alt, heraf 678 uden score. „Nu“ er live-tal fra alle tre maskiner.",
 	caveat:
-		"„Efter“-tallet inkluderer laptoppen, som ikke var med i baseline, og desktop er ikke patchet endnu. Det reelle fald er derfor større.",
-	bySeverity: [
-		{ severity: "critical", before: 125, after: 68 },
-		{ severity: "high", before: 1087, after: 616 },
-		{ severity: "medium", before: 1476, after: 807 },
-		{ severity: "low", before: 42, after: 39 },
-		{ severity: "uden score", before: 678, after: null },
-	] satisfies SeverityRow[],
+		"Laptoppen var ikke med i baseline, og desktop er ikke patchet endnu. Det reelle fald er derfor større.",
+	comparisons: [
+		{ label: "critical", severities: ["critical"], tone: "alert" },
+		{
+			label: "fund med score",
+			severities: ["critical", "high", "medium", "low"],
+		},
+	] satisfies Comparison[],
+	history: {
+		title: "udvikling pr. dag",
+		empty:
+			"Historikken bygges op én dag ad gangen. Grafen dukker op, når der er mindst to dage.",
+		note: "Grafen er bygget af de daglige, signerede snapshots: hvert punkt kommer fra en push, der har bestået signaturtjek og skemavalidering. Selve historikfilen er ikke signeret samlet.",
+	},
 	writeup: {
 		title: "3.408 fund – men ikke 3.408 problemer",
 		paragraphs: [
@@ -384,8 +399,9 @@ export const vulnerabilities = {
 export const stats: Stat[] = [
 	{ label: "overvågede maskiner", value: 3, detail: "1 linux · 2 windows" },
 	{ label: "verificerede detections", value: 1, detail: "mitre att&ck" },
-	{ label: "false positives analyseret", value: 2 },
-	{ label: "custom tuning-regler", value: 1, detail: "child af 92213" },
+	{ label: "false positives analyseret", value: 4 },
+	{ label: "custom tuning-regler", value: 4, detail: "100100–100103" },
+	{ label: "reelle fund rettet ved roden", value: 1, detail: "supply-chain" },
 	{ label: "offentligt exposed SOC-porte", value: 0, tone: "ok" },
 ];
 
@@ -410,6 +426,7 @@ export const tuning = {
 	ruleName: "Executable file dropped in folder commonly used by malware",
 	status: "verificeret" as const satisfies Status,
 	stepsLabel: "triagen trin for trin",
+	relatedLabel: "flere cases",
 	facts: [
 		{ label: "niveau", value: "15" },
 		{ label: "alerts på under et døgn", value: "866" },
@@ -474,6 +491,36 @@ export const tuning = {
 			],
 		},
 		{
+			title: "supply-chain-fund i mit eget udviklingsmiljø",
+			steps: [
+				{
+					title: "observation",
+					paragraphs: [
+						"Regel `92213` fangede `bun.exe`, der gang på gang pakkede `ccstatusline.exe` ud i `%TEMP%`.",
+					],
+				},
+				{
+					title: "årsag",
+					paragraphs: [
+						"Min Claude Code-statusline kørte `bunx ccstatusline@latest`. Det henter og kører den nyeste version fra npm ved hver opdatering, uden versionslås.",
+						"Det er en reel [[supply-chain|supply-chain]]-risiko: bliver pakken kompromitteret, kører den ondsindede version automatisk på min maskine.",
+					],
+				},
+				{
+					title: "handling",
+					paragraphs: [
+						"Jeg fjernede årsagen i stedet for at skjule den. Pakken er installeret fast med `npm install -g ccstatusline@<version>`, og statuslinjen kalder den lokale binær.",
+					],
+				},
+				{
+					title: "verifikation",
+					paragraphs: [
+						"0 alerts efter ændringen. Ikke al støj skal tunes væk. Nogle gange er alerten korrekt, og det er konfigurationen, der skal rettes.",
+					],
+				},
+			],
+		},
+		{
 			title: "harmløst, men bevidst ikke tunet",
 			steps: [
 				{
@@ -497,6 +544,41 @@ export const tuning = {
 			],
 		},
 	] satisfies Case[],
+};
+
+export const lateral = {
+	id: "lateral-movement",
+	title: "lateral movement, der ikke var det",
+	status: "verificeret" as const satisfies Status,
+	intro:
+		"Live-statistikken viste flere hundrede „Lateral Movement“-alerts, og det så alarmerende ud. Triagen viste 809 hits over 7 dage, fordelt på to regler.",
+	total: 809,
+	barLabel: "fordeling af 809 lateral movement-hits over 7 dage",
+	segments: [
+		{
+			id: "ngen",
+			label: "`92217` · .NET NGEN",
+			count: 549,
+			verdict: "tunet",
+			body: "„Executable dropped in Windows root folder“ fra .NET NGEN (`mscorsvw.exe`), som kompilerer native images i baggrunden. Tunet med en smal regel.",
+		},
+		{
+			id: "installs",
+			label: "`92217` · mine installationer",
+			count: 228,
+			verdict: "ikke tunet",
+			body: "Samme regel fra mine egne softwareinstallationer samme aften (`msiexec`, Windows SDK, GamingServices). Bevidst ikke tunet, fordi installationer er sjældne og vigtige at kunne se.",
+		},
+		{
+			id: "ssh",
+			label: "`5715` · ssh-logins",
+			count: 32,
+			verdict: "ikke tunet",
+			body: "„sshd: authentication success“ fra mine egne og Claudes SSH-logins. Ikke tunet, fordi succesfulde logins er audit-data.",
+		},
+	],
+	conclusion:
+		"Ingen reel lateral movement. Et skræmmende tal kræver triage, før man drager konklusioner.",
 };
 
 export const pipeline = {
@@ -607,6 +689,129 @@ export const pipeline = {
 		"Apex-domænet redirecter til `www`, og Python følger ikke redirects for POST. Eksporten sender derfor direkte til den endelige adresse.",
 		"Den første WAF-regel blokerede min egen server, fordi den forbinder via IPv6, og reglen kun havde IPv4. Det så jeg i Cloudflares firewall-log og rettede det ved at tilføje serverens IPv6-subnet.",
 	],
+};
+
+export const aiTriage = {
+	title: "ai-assisteret triage",
+	description:
+		"Claude Code på min PC forbinder over Tailscale med en låst SSH-nøgle, der kun kan starte en dispatcher. Dispatcheren tillader to ting: read-only søgning via en Wazuh MCP-server og faste indeks-mønstre, eller at aflevere et forslag til en tuning-regel. Et forslag bliver først deployet, når jeg har godkendt det i et godkendelses-script, der validerer reglen og kan rulle tilbage. Der er ingen vej fra AI'en til deploy uden om mig.",
+	width: 420,
+	height: 600,
+	top: [
+		{ name: "claude code", role: "på min pc · ingen admin-nøgle" },
+		{ name: "låst ssh-nøgle", role: "restrict,command= · via tailscale" },
+		{ name: "dispatcher", role: "faste kommandoer · ingen shell" },
+	],
+	read: [
+		{ name: "read-only søgning", role: "mcp-server · 3 indeks" },
+		{ name: "indexer + api", role: "mcp-readonly" },
+	],
+	write: [
+		{ name: "kun forslag", role: "regel-xml" },
+		{ name: "min godkendelse", role: "tjek · y/N" },
+		{ name: "deploy", role: "validér · rollback" },
+	],
+	links: {
+		top: ["ssh", "kun dispatcher"],
+		read: "læs",
+		readOnly: "read-only",
+		write: "foreslå",
+		approve: "kræver mig",
+		deploy: "kun ved ja",
+	},
+	noBypass: "ingen vej uden om mig",
+	caption: "Claude kan læse og foreslå. Kun jeg kan godkende og deploye.",
+	annotations: [
+		{
+			id: "claude",
+			title: "claude code",
+			body: "Kører på min PC. Den fulde admin-nøgle er fjernet fra ssh-agenten, så ingen programmer på PC'en – heller ikke AI-værktøjer – kan logge ind med fuld shell uden passphrase.",
+			marker: [368, 24],
+			box: [16, 24, 352, 52],
+		},
+		{
+			id: "key",
+			title: "låst ssh-nøgle",
+			body: "En dedikeret nøgle, låst med `restrict,command=` i `authorized_keys`. Den kan ikke give en shell, kun starte dispatcheren. Alt går over den eksisterende SSH via Tailscale, så der er ingen nye porte.",
+			marker: [368, 124],
+			box: [16, 124, 352, 52],
+		},
+		{
+			id: "dispatcher",
+			title: "dispatcher",
+			body: "Tillader kun to ting: at starte en Wazuh [[mcp|MCP]]-server og søgninger mod tre faste indeks-mønstre. MCP-serveren er gbrigandi/mcp-server-wazuh `v0.3.0`, fastlåst med registreret SHA-256.",
+			marker: [368, 224],
+			box: [16, 224, 352, 52],
+		},
+		{
+			id: "read",
+			title: "read-only",
+			body: "Både Wazuh API og indexer bruges med read-only-brugere (`mcp-readonly`). Credentials ligger kun på serveren med rettigheden `600` – aldrig på PC'en og aldrig i proceslisten. Indexeren er stadig bundet til localhost.",
+			marker: [184, 324],
+			box: [16, 324, 168, 152],
+		},
+		{
+			id: "proposal",
+			title: "kun forslag",
+			body: "Claude kan aflevere et forslag til en tuning-regel. Den kan ikke selv lægge den ind.",
+			marker: [368, 324],
+			box: [200, 324, 168, 52],
+		},
+		{
+			id: "approval",
+			title: "min godkendelse",
+			body: "Et godkendelses-script viser reglen, afviser farlige ændringer automatisk og kræver mit y/N. Først derefter bliver den deployet. Tjeklisten står under diagrammet.",
+			marker: [368, 424],
+			box: [200, 424, 168, 152],
+		},
+		{
+			id: "no-bypass",
+			title: "ingen vej uden om mig",
+			body: "AI'en kan ikke deploye noget selv. Den analyserer, og et menneske beslutter. Så kan en [[prompt-injection|prompt injection]] i alert-data højst give et dårligt forslag, som jeg skal sige ja til.",
+			marker: [388, 576],
+			box: [374, 340, 40, 220],
+		},
+	] satisfies Annotation[],
+	checks: {
+		title: "godkendelses-scriptet",
+		items: [
+			"afviser automatisk rule-ID'er uden for det lokale interval",
+			"afviser overskrivning af indbyggede regler",
+			"afviser includes, decoders og XML-entities",
+			"advarer ved level `0` (undertrykkelse)",
+			"kræver y/N",
+			"validerer med `wazuh-analysisd -t` og ruller tilbage ved fejl",
+			"skriver en audit-log",
+		],
+	},
+	practice: {
+		title: "i praksis: claudes første regelforslag",
+		steps: [
+			{
+				title: "forslag",
+				paragraphs: [
+					"Claude foreslog tuning-regler for .NET NGEN (`mscorsvw.exe` skriver native images) og Claude Code-pluginets better-sqlite3-sundhedstjek (node → cmd → node med en præcis, fuldt matchet kommandolinje).",
+				],
+			},
+			{
+				title: "afvist",
+				paragraphs: [
+					"Det første forslag blev delvist afvist, både af mig og af godkendelses-scriptet: et dublet-ID, en dublet af en eksisterende regel og en regel, der ville have skjult supply-chain-fundet med `ccstatusline`.",
+				],
+			},
+			{
+				title: "godkendt",
+				paragraphs: [
+					"Reglerne, der kom igennem, matcher fulde stier og hele kommandolinjer (`^…$`) og fejler sikkert: afviger noget, undertrykkes intet.",
+					"Det er netop [[human-in-the-loop]], der virker.",
+				],
+			},
+		] satisfies Step[],
+	},
+	lesson: {
+		title: "lærdom",
+		body: "Den færdige [[mcp|MCP]]-server kunne ikke filtrere på tid eller MITRE og returnerede ikke Sysmon-felter. Claude sagde det selv i stedet for at gætte. Derfor fik den adgang til rå, read-only søgninger.",
+	},
 };
 
 export const fixes: Fix[] = [

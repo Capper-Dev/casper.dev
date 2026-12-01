@@ -1,5 +1,7 @@
 import { StatTile } from "@/components/ui/stat-tile";
+import { labelClass } from "@/components/ui/styles";
 import { tuning } from "@/lib/soc";
+import { LateralCase } from "./lateral-case";
 import { Disclosure } from "./section";
 import { StatusBadge } from "./status-badge";
 import { Stepper } from "./stepper";
@@ -39,7 +41,9 @@ export function TuningCase() {
 					{tuning.lesson}
 				</blockquote>
 			</article>
-			<div className="mt-8 space-y-3">
+			<LateralCase />
+			<h3 className={`${labelClass} mt-12 mb-4`}>{tuning.relatedLabel}</h3>
+			<div className="space-y-3">
 				{tuning.related.map((c) => (
 					<Disclosure key={c.title} title={c.title}>
 						<Stepper label={c.title} steps={c.steps} />

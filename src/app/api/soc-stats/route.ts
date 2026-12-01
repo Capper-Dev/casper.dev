@@ -1,3 +1,4 @@
+import { recordHistory } from "@/lib/soc-history";
 import {
 	hasPublicKey,
 	openEnvelope,
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
 		return status(409);
 
 	await writeEnvelope(opened.envelope);
+	await recordHistory(opened.stats).catch(() => undefined);
 	return status(204);
 }
 

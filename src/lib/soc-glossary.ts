@@ -133,6 +133,22 @@ export const glossary = {
 		term: "SCA",
 		body: "Security Configuration Assessment. Wazuhs egen scanning af, om en maskines opsætning følger sikkerhedsanbefalinger.",
 	},
+	mcp: {
+		term: "MCP",
+		body: "Model Context Protocol. En standard, der lader en AI som Claude bruge eksterne værktøjer, fx til at søge i Wazuh.",
+	},
+	"prompt-injection": {
+		term: "prompt injection",
+		body: "Når tekst, som en AI læser, indeholder skjulte instruktioner, og AI'en følger dem i stedet for brugerens. I et SOC kan en angriber gemme sådan tekst i fx et filnavn.",
+	},
+	"least-privilege": {
+		term: "least privilege",
+		body: "Princippet om at give en bruger eller et program præcis den adgang, det skal bruge, og intet mere.",
+	},
+	"human-in-the-loop": {
+		term: "human-in-the-loop",
+		body: "En automatisering, hvor et menneske skal godkende, før noget bliver til virkelighed.",
+	},
 	authenticode: {
 		term: "Authenticode",
 		body: "Microsofts system til at signere programmer. En gyldig signatur viser, hvem der har udgivet filen, og at den ikke er ændret.",

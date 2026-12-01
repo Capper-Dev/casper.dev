@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AiTriage } from "@/components/soc/ai-triage";
 import { Architecture } from "@/components/soc/architecture";
 import { BulletList } from "@/components/soc/bullet-list";
 import { CardGrid } from "@/components/soc/card-grid";
@@ -22,6 +23,7 @@ import {
 	security,
 	soc,
 } from "@/lib/soc";
+import { readHistory } from "@/lib/soc-history";
 import { readStats } from "@/lib/soc-stats";
 
 export const revalidate = 300;
@@ -59,7 +61,7 @@ function sectionProps(id: Exclude<SectionId, "overview">) {
 }
 
 export default async function SocPage() {
-	const live = await readStats();
+	const [live, history] = await Promise.all([readStats(), readHistory()]);
 
 	return (
 		<main lang="da" className="px-6 pt-4 pb-24 lg:pt-16">
@@ -87,7 +89,11 @@ export default async function SocPage() {
 					</Section>
 
 					<Section {...sectionProps("numbers")}>
-						<VulnerabilityOverview />
+						<VulnerabilityOverview
+							current={live?.stats.vulnerabilities ?? null}
+							stale={live?.stale ?? false}
+							history={history}
+						/>
 					</Section>
 
 					<Section {...sectionProps("detections")}>
@@ -101,6 +107,10 @@ export default async function SocPage() {
 					<Section {...sectionProps("pipeline")}>
 						<Pipeline />
 						<PipelineDetails />
+					</Section>
+
+					<Section {...sectionProps("ai")}>
+						<AiTriage />
 					</Section>
 
 					<Section {...sectionProps("fixed")}>
