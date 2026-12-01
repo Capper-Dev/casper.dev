@@ -47,7 +47,7 @@ const toneText: Record<Tone, string> = {
 
 const format = new Intl.NumberFormat("da-DK");
 
-const thClass = "px-4 py-3 font-normal";
+const thClass = "px-4 py-3 font-normal whitespace-nowrap";
 
 function Paragraphs({ items }: { items: string[] }) {
 	return (
@@ -76,7 +76,7 @@ function BeforeAfterCard({
 	return (
 		<div className={`${cardClass} p-5`}>
 			<h3 className="text-sm text-neutral-400">{item.label}</h3>
-			<p className="mt-4 flex items-center gap-3 font-mono tabular-nums">
+			<p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums">
 				<span className="sr-only">
 					{`${format.format(item.before)} før patching, ${
 						item.after !== null
@@ -86,7 +86,7 @@ function BeforeAfterCard({
 				</span>
 				<span
 					aria-hidden="true"
-					className={`text-4xl font-semibold tracking-tight sm:text-5xl ${tone} ${
+					className={`text-4xl font-semibold tracking-tight ${tone} ${
 						measured ? "opacity-60" : ""
 					}`}
 				>
@@ -98,7 +98,7 @@ function BeforeAfterCard({
 				/>
 				<span
 					aria-hidden="true"
-					className={`text-4xl font-semibold tracking-tight sm:text-5xl ${
+					className={`text-4xl font-semibold tracking-tight ${
 						measured ? "text-white" : "text-neutral-700"
 					}`}
 				>
@@ -126,12 +126,14 @@ function CardGrid({
 		<ul className="grid gap-3 sm:grid-cols-2">
 			{items.map((item) => (
 				<li key={item.title} className={`${cardClass} p-5`}>
-					<h3 className="flex flex-wrap items-center gap-2 text-sm font-medium text-neutral-100">
-						{item.title}
+					<div className="flex items-start justify-between gap-3">
+						<h3 className="min-w-0 text-sm font-medium text-neutral-100">
+							{item.title}
+						</h3>
 						{item.status && (
-							<StatusBadge status={item.status} className="ml-auto" />
+							<StatusBadge status={item.status} className="mt-px" />
 						)}
-					</h3>
+					</div>
 					<p className="mt-2 text-sm text-neutral-500">
 						<RichText text={item.body} />
 					</p>
@@ -213,7 +215,7 @@ export default async function SocPage() {
 					</p>
 
 					<div className={`mt-6 overflow-x-auto ${cardClass}`}>
-						<table className="w-full min-w-[360px] text-left text-sm">
+						<table className="w-full text-left text-sm">
 							<caption className="sr-only">
 								Sårbarheder pr. severity før og efter patching
 							</caption>
@@ -300,7 +302,7 @@ export default async function SocPage() {
 
 				<Section id="detections" title="detections" index={5}>
 					<div className={`overflow-x-auto ${cardClass}`}>
-						<table className="w-full min-w-[680px] text-left text-sm">
+						<table className="w-full min-w-[600px] text-left text-sm">
 							<thead className="border-b border-neutral-800">
 								<tr className={labelClass}>
 									<th scope="col" className={thClass}>
@@ -527,10 +529,7 @@ export default async function SocPage() {
 									aria-hidden="true"
 									className="absolute top-2 -left-[27.5px] size-1.5 rounded-full bg-neutral-300"
 								/>
-								<h3 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-medium text-neutral-100">
-									{f.problem}
-									<StatusBadge status="fundet og rettet" />
-								</h3>
+								<h3 className="font-medium text-neutral-100">{f.problem}</h3>
 								<dl className="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[5.5rem_1fr] sm:gap-y-2">
 									<dt className={`${labelClass} sm:pt-0.5`}>opdaget</dt>
 									<dd className="text-neutral-500">

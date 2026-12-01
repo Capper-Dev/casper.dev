@@ -127,7 +127,7 @@ export function Architecture() {
 					<g key={s.name}>
 						<rect
 							x={s.x}
-							y="176"
+							y="212"
 							width="96"
 							height="56"
 							rx="4"
@@ -135,7 +135,7 @@ export function Architecture() {
 						/>
 						<text
 							x={s.x + 48}
-							y="199"
+							y="235"
 							textAnchor="middle"
 							className="fill-neutral-500 text-[11px]"
 						>
@@ -143,7 +143,7 @@ export function Architecture() {
 						</text>
 						<text
 							x={s.x + 48}
-							y="218"
+							y="254"
 							textAnchor="middle"
 							className="fill-neutral-200 text-[13px]"
 						>
@@ -152,23 +152,13 @@ export function Architecture() {
 					</g>
 				))}
 				<g markerEnd="url(#arch-arrow)" className="stroke-neutral-500">
-					<line x1="130" y1="204" x2="150" y2="204" />
-					<line x1="248" y1="204" x2="268" y2="204" />
+					<line x1="130" y1="240" x2="150" y2="240" />
+					<line x1="248" y1="240" x2="268" y2="240" />
 				</g>
-				<text
-					x="200"
-					y="254"
-					textAnchor="middle"
-					className="fill-neutral-500 text-[11px]"
-				>
+				<text x="34" y="182" className="fill-neutral-500 text-[11px]">
 					indexer kun på localhost · egen wazuh-agent
 				</text>
-				<text
-					x="200"
-					y="272"
-					textAnchor="middle"
-					className="fill-neutral-500 text-[11px]"
-				>
+				<text x="34" y="198" className="fill-neutral-500 text-[11px]">
 					ufw default deny · kun tailscale0
 				</text>
 
@@ -177,9 +167,9 @@ export function Architecture() {
 					markerEnd="url(#arch-arrow)"
 					className="stroke-neutral-500"
 				>
-					<path d="M82 368V234" />
-					<path d="M250 368V330H98V234" />
-					<path d="M318 368V234" strokeDasharray="4 4" />
+					<path d="M82 368V270" />
+					<path d="M250 368V330H98V270" />
+					<path d="M318 368V270" strokeDasharray="4 4" />
 				</g>
 				<text
 					x="174"
