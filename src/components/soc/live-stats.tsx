@@ -1,11 +1,20 @@
+import { Badge } from "@/components/ui/badge";
+import { cardClass, labelClass } from "@/components/ui/styles";
+import { formatNumber } from "@/lib/format";
 import { live } from "@/lib/soc";
 import type { Levels, SocStats } from "@/lib/soc-stats";
 import { RichText } from "./rich-text";
+import { Hint } from "./term";
 
-const format = new Intl.NumberFormat("da-DK");
-
-const labelClass =
-	"font-mono text-[11px] tracking-widest text-neutral-500 uppercase";
+function CardTitle({ hint }: { hint: keyof typeof live.hints }) {
+	const { title, body } = live.hints[hint];
+	return (
+		<h3 className="flex items-center gap-1 text-sm text-neutral-400">
+			{title}
+			<Hint title={title} body={body} />
+		</h3>
+	);
+}
 
 const levels: { key: keyof Levels; label: string; dot: string }[] = [
 	{ key: "low", label: "lav", dot: "bg-neutral-500" },
@@ -45,7 +54,7 @@ function Dot({ className }: { className: string }) {
 }
 
 function Note() {
-	return <p className="mt-4 text-xs text-neutral-500">{live.footer}</p>;
+	return <p className="text-muted mt-4 text-xs">{live.footer}</p>;
 }
 
 export function LiveStats({
@@ -56,7 +65,9 @@ export function LiveStats({
 	if (!data) {
 		return (
 			<>
-				<p className="flex items-center gap-2 rounded-md border border-neutral-800 p-5 text-sm text-neutral-500">
+				<p
+					className={`flex items-center gap-2 ${cardClass} text-muted p-5 text-sm`}
+				>
 					<Dot className="bg-neutral-600" />
 					Live-data ikke tilgængelig
 				</p>
@@ -82,12 +93,8 @@ export function LiveStats({
 						/>
 						live
 					</span>
-					{stale && (
-						<span className="rounded-sm border border-amber-400/30 px-1.5 py-px font-mono text-[10px] tracking-widest text-amber-400 uppercase">
-							data forsinket
-						</span>
-					)}
-					<span className="ml-auto text-neutral-500">
+					{stale && <Badge tone="warn">data forsinket</Badge>}
+					<span className="text-muted ml-auto">
 						opdateret for{" "}
 						<time
 							dateTime={stats.generated_at}
@@ -100,15 +107,15 @@ export function LiveStats({
 				</div>
 
 				<div className="grid gap-3 sm:grid-cols-3">
-					<div className="flex flex-col rounded-md border border-neutral-800 p-5">
-						<h3 className="text-sm text-neutral-400">aktive agenter</h3>
+					<div className={`flex flex-col ${cardClass} p-5`}>
+						<CardTitle hint="agents" />
 						<p className="mt-auto pt-4 font-mono text-4xl font-semibold text-neutral-100 tabular-nums">
-							{format.format(stats.agents_active)}
+							{formatNumber(stats.agents_active)}
 						</p>
 					</div>
 
-					<div className="rounded-md border border-neutral-800 p-5 sm:col-span-2">
-						<h3 className="text-sm text-neutral-400">alerts</h3>
+					<div className={`${cardClass} p-5 sm:col-span-2`}>
+						<CardTitle hint="alerts" />
 						<table className="mt-3 w-full text-sm">
 							<thead>
 								<tr className={labelClass}>
@@ -139,7 +146,7 @@ export function LiveStats({
 									<tr key={period} className="border-t border-neutral-900">
 										<th
 											scope="row"
-											className="py-2 text-left font-normal text-neutral-500"
+											className="text-muted py-2 text-left font-normal"
 										>
 											{period}
 										</th>
@@ -148,7 +155,7 @@ export function LiveStats({
 												key={l.key}
 												className="py-2 text-right text-lg text-neutral-100"
 											>
-												{format.format(counts[l.key])}
+												{formatNumber(counts[l.key])}
 											</td>
 										))}
 									</tr>
@@ -158,10 +165,10 @@ export function LiveStats({
 					</div>
 				</div>
 
-				<div className="mt-3 rounded-md border border-neutral-800 p-5">
-					<h3 className="text-sm text-neutral-400">mitre-taktikker · 7 d</h3>
+				<div className={`mt-3 ${cardClass} p-5`}>
+					<CardTitle hint="tactics" />
 					{tactics.length === 0 ? (
-						<p className="mt-3 text-sm text-neutral-600">
+						<p className="text-muted mt-3 text-sm">
 							ingen taktikker observeret
 						</p>
 					) : (
@@ -184,36 +191,34 @@ export function LiveStats({
 										/>
 									</span>
 									<span className="font-mono text-neutral-200 tabular-nums">
-										{format.format(t.count)}
+										{formatNumber(t.count)}
 									</span>
 								</li>
 							))}
 						</ul>
 					)}
-					{live.tacticsNote && (
-						<p className="mt-4 text-xs text-neutral-500">
-							<RichText text={live.tacticsNote} />{" "}
-							<a
-								href="#tuning"
-								className="text-neutral-400 underline decoration-neutral-700 underline-offset-2 transition-colors duration-200 hover:text-white"
-							>
-								se tuning-casen
-							</a>
-						</p>
-					)}
+					<p className="text-muted mt-4 text-xs">
+						<RichText text={live.tacticsNote} />{" "}
+						<a
+							href="#tuning"
+							className="text-neutral-400 underline decoration-neutral-700 underline-offset-2 transition-colors duration-200 hover:text-white focus-visible:text-white"
+						>
+							se tuning-casen
+						</a>
+					</p>
 				</div>
 
-				<div className="mt-3 rounded-md border border-neutral-800 p-5">
-					<h3 className="text-sm text-neutral-400">sårbarheder</h3>
+				<div className={`mt-3 ${cardClass} p-5`}>
+					<CardTitle hint="vulnerabilities" />
 					<dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
 						{severities.map((s) => (
 							<div key={s.key} className="flex flex-col">
-								<dt className="order-2 mt-1 flex items-center gap-1.5 text-xs text-neutral-500">
+								<dt className="text-muted order-2 mt-1 flex items-center gap-1.5 text-xs">
 									<Dot className={s.dot} />
 									{s.label}
 								</dt>
 								<dd className="order-1 font-mono text-2xl font-semibold text-neutral-100 tabular-nums">
-									{format.format(stats.vulnerabilities[s.key])}
+									{formatNumber(stats.vulnerabilities[s.key])}
 								</dd>
 							</div>
 						))}

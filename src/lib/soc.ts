@@ -1,4 +1,6 @@
-export type Tone = "ok" | "warn" | "alert";
+import { plainText } from "./rich-text";
+
+export type Tone = "ok" | "alert";
 
 export type Status =
 	| "verificeret"
@@ -8,7 +10,31 @@ export type Status =
 	| "accepteret"
 	| "på pause";
 
-type Comparison = {
+export type Step = {
+	title: string;
+	paragraphs: string[];
+};
+
+export type Annotation = {
+	id: string;
+	title: string;
+	body: string;
+	marker: [number, number];
+	box: [number, number, number, number];
+};
+
+export type Explain = {
+	what: string;
+	why: string;
+	how: string;
+};
+
+type SectionMeta = {
+	title: string;
+	explain?: Explain;
+};
+
+export type Comparison = {
 	label: string;
 	before: number;
 	after: number | null;
@@ -43,11 +69,6 @@ type Card = {
 	status?: Status;
 };
 
-type Writeup = {
-	title: string;
-	paragraphs: string[];
-};
-
 type Fact = {
 	label: string;
 	value: string;
@@ -59,15 +80,28 @@ type Fix = {
 	fix: string;
 };
 
+type Case = {
+	title: string;
+	steps: Step[];
+};
+
 type RoadmapItem = {
 	title: string;
 	status: Status;
 };
 
+type Hint = {
+	title: string;
+	body: string;
+};
+
+const lede =
+	"Mit eget [[soc|SOC]], self-hosted på [[wazuh|Wazuh]] (open source [[siem|SIEM]]/XDR). Det overvåger tre maskiner – en Linux-server og to Windows-[[endpoint|endpoints]] – fanger mistænkelig adfærd med [[sysmon|Sysmon]] og scanner for sårbar software. Det hele ligger bag et privat [[tailscale|Tailscale]]-netværk, så der er 0 offentligt exposed SOC-porte.";
+
 export const soc = {
 	title: "home-soc",
-	summary:
-		"Mit eget SOC, self-hosted på Wazuh (open source SIEM/XDR). Det overvåger tre maskiner – en Linux-server og to Windows-endpoints – fanger mistænkelig adfærd med Sysmon og scanner for sårbar software. Det hele ligger bag et privat Tailscale-netværk, så der er 0 offentligt exposed SOC-porte.",
+	summary: plainText(lede),
+	lede,
 	stack: [
 		"wazuh 4.14",
 		"docker",
@@ -83,10 +117,122 @@ export const soc = {
 	],
 };
 
+export const sections = {
+	overview: { title: "overblik" },
+	architecture: {
+		title: "arkitektur",
+		explain: {
+			what: "Sådan hænger mine maskiner sammen.",
+			why: "Et SOC samler data fra alle mine maskiner ét sted. Så må den samling ikke selv være et nemt mål.",
+			how: "Én server med [[wazuh|Wazuh]] og to Windows-[[endpoint|endpoints]], alle i et privat [[vpn|VPN]]-netværk. Intet af SOC'et ligger åbent på internettet.",
+		},
+	},
+	security: {
+		title: "sikkerhedsdesign",
+		explain: {
+			what: "Det, jeg har gjort for at beskytte selve SOC'et og holde dets [[exposure]] nede.",
+			why: "Kommer en angriber ind i SOC'et, kan de se alt, jeg overvåger, og måske slette deres spor.",
+			how: "[[firewall|Firewall]] med default deny, privat netværk, nøgle-login og [[hardening]] af Wazuh.",
+		},
+	},
+	live: {
+		title: "live fra mit SOC",
+		explain: {
+			what: "Rigtige tal fra mit SOC, opdateret én gang i timen.",
+			why: "Det er nemt at skrive om et SOC. Her kan man se, at det faktisk kører.",
+			how: "Kun samlede tal, forsinket mindst en time og [[signature|signeret]] på serveren. Info-ikonerne forklarer, hvad tallene betyder.",
+		},
+	},
+	numbers: {
+		title: "sårbarheder i tal",
+		explain: {
+			what: "Kendte [[vulnerability|sårbarheder]] i den software, der er installeret på mine maskiner.",
+			why: "Sårbar software er en af de nemmeste veje ind for en angriber.",
+			how: "Wazuh scanner for [[cve|CVE'er]] og sorterer dem efter [[severity]]. Jeg målte en baseline, [[patching|patchede]] serveren og målte igen.",
+		},
+	},
+	detections: {
+		title: "detections",
+		explain: {
+			what: "Tests af, om SOC'et faktisk opdager et angreb.",
+			why: "En regel, jeg ikke har testet, ved jeg ikke, om virker.",
+			how: "Jeg udfører selv en kendt [[mitre|MITRE ATT&CK]]-teknik på en af mine maskiner og tjekker, om der kommer en [[alert]].",
+		},
+	},
+	tuning: {
+		title: "tuning-case",
+		explain: {
+			what: "En regel, der larmede uden grund, og hvordan jeg fandt ud af hvorfor.",
+			why: "For mange [[false-positive|false positives]] drukner de alerts, der faktisk betyder noget.",
+			how: "[[triage|Triage]] i trin: observation, hypotese og bevis. Først derefter en smal undtagelse, og til sidst tjekker jeg, at den virker.",
+		},
+	},
+	pipeline: {
+		title: "live-data-pipeline",
+		explain: {
+			what: "Sådan kommer tallene i live-sektionen fra SOC'et til den her side.",
+			why: "Kunne hjemmesiden forbinde til SOC'et, ville den være en vej ind.",
+			how: "Hjemmesiden spørger aldrig SOC'et om noget. SOC'et laver [[push]] af signerede tal, udgående og én gang i timen. Der er ingen indgående forbindelse til serveren, og jeg har ikke åbnet nogen port til det.",
+		},
+	},
+	fixed: {
+		title: "fundet og rettet",
+		explain: {
+			what: "Fejl, jeg selv fandt under opsætningen.",
+			why: "Det er her, jeg har lært mest. En af fejlene gjorde dashboardet tilgængeligt på internettet i en kort periode.",
+			how: "Hvert punkt kan foldes ud: hvordan jeg opdagede problemet, og hvad jeg gjorde ved det.",
+		},
+	},
+	limitations: {
+		title: "begrænsninger og accepteret risiko",
+		explain: {
+			what: "Det, der ikke er på plads endnu.",
+			why: "Det er bedre at kende sine svagheder end at lade, som om de ikke er der.",
+			how: "Hver begrænsning er enten planlagt eller bevidst accepteret.",
+		},
+	},
+	roadmap: {
+		title: "roadmap",
+		explain: {
+			what: "Det, jeg vil lave næste gang.",
+			why: "Et SOC bliver aldrig færdigt.",
+			how: "Planlagt arbejde. Intet af det er lavet endnu.",
+		},
+	},
+} satisfies Record<string, SectionMeta>;
+
+export type SectionId = keyof typeof sections;
+
+export const minute = {
+	title: "soc på 60 sekunder",
+	steps: [
+		{
+			id: "collect",
+			title: "indsamle",
+			body: "En [[agent]] på hver maskine sender logs til min server. På Windows giver Sysmon ekstra detaljer om processer, filer og registry.",
+		},
+		{
+			id: "detect",
+			title: "opdage",
+			body: "Wazuh holder hver log op mod regler. Når noget matcher, bliver det en [[alert]] med et [[level|niveau]] og tit en [[mitre|MITRE ATT&CK]]-teknik.",
+		},
+		{
+			id: "respond",
+			title: "reagere",
+			body: "Jeg laver [[triage]] på alerts. Er noget både harmløst og støjende, laver jeg [[tuning]] af reglen, men smalt.",
+		},
+		{
+			id: "improve",
+			title: "forbedre",
+			body: "Wazuh scanner også for [[vulnerability|sårbarheder]]. Jeg [[patching|patcher]] og laver [[hardening]], så der bliver færre huller.",
+		},
+	],
+} as const;
+
 export const security: Card[] = [
 	{
 		title: "zero public exposure",
-		body: "Alle Wazuh-porte er bundet til Tailscale-IP'en eller localhost. Dashboard (`443`), agent-porte (`1514`/`1515`) og Wazuh API (`55000`) ligger på Tailscale. Indexeren (`9200`) ligger på `127.0.0.1` og kan kun nås fra serveren selv. Den eneste offentlige port er Tailscales WireGuard-port (`41641/udp`), som kun svarer godkendte enheder.",
+		body: "Alle Wazuh-porte er bundet til Tailscale-IP'en eller localhost. Dashboard (`443`), agent-porte (`1514`/`1515`) og Wazuh API (`55000`) ligger på Tailscale. Indexeren (`9200`) ligger på `127.0.0.1` og kan kun nås fra serveren selv. Den eneste offentlige port er Tailscales [[wireguard|WireGuard]]-port (`41641/udp`), som kun svarer godkendte enheder.",
 	},
 	{
 		title: "docker omgår ufw",
@@ -95,7 +241,7 @@ export const security: Card[] = [
 	},
 	{
 		title: "ssh kun via tailscale",
-		body: "Kun nøgle-login, ingen root-login og én nøgle pr. enhed. sshd lytter teknisk på alle interfaces, men UFW kører `default deny (incoming)` og tillader kun trafik på `tailscale0`. Så SSH kan kun nås via Tailscale.",
+		body: "Kun nøgle-login, ingen root-login og én nøgle pr. enhed. sshd lytter teknisk på alle interfaces, men [[ufw|UFW]] kører `default deny (incoming)` og tillader kun trafik på `tailscale0`. Så SSH kan kun nås via Tailscale.",
 	},
 	{
 		title: "hardening af wazuh",
@@ -121,6 +267,8 @@ export const architecture = {
 	title: "home-soc arkitektur",
 	description:
 		"Et privat Tailscale-netværk indeholder serveren soc-01, der kører Wazuh manager, indexer og dashboard og selv har en Wazuh-agent. Indexeren kan kun nås fra serveren selv. Netværket indeholder også to Windows-endpoints, desktop og laptop, der hver kører Wazuh-agent og Sysmon og sender events til manageren over Tailscale. Fra internettet er der ingen exposed SOC-porte. Den eneste offentlige port er Tailscales WireGuard-port.",
+	width: 400,
+	height: 456,
 	internet: "internet",
 	exposure: "ingen exposed SOC-porte",
 	publicPort: "kun wireguard · 41641/udp",
@@ -142,15 +290,68 @@ export const architecture = {
 	flow: "events · wireguard",
 	caption:
 		"Alt kører inde i tailnettet. Endpoints sender events til manageren, og dashboardet kan kun nås via Tailscale.",
+	annotations: [
+		{
+			id: "internet",
+			title: "internettet",
+			body: "Fra internettet er der 0 offentligt exposed SOC-porte. Den eneste offentlige port er Tailscales [[wireguard|WireGuard]]-port (`41641/udp`), og den svarer kun godkendte enheder.",
+			marker: [266, 10],
+			box: [140, 4, 120, 40],
+		},
+		{
+			id: "tailnet",
+			title: "privat netværk",
+			body: "Alt kører i et [[tailscale|Tailscale]]-netværk. Dashboard (`443`), agent-porte (`1514`/`1515`) og Wazuh API (`55000`) er bundet til serverens Tailscale-IP.",
+			marker: [388, 96],
+			box: [8, 96, 384, 356],
+		},
+		{
+			id: "server",
+			title: "soc-01",
+			body: "Ubuntu-serveren, der kører Wazuh i Docker. [[ufw|UFW]] kører `default deny` og tillader kun trafik på `tailscale0`. SSH kræver nøgle og kan kun nås via Tailscale.",
+			marker: [382, 140],
+			box: [18, 134, 364, 150],
+		},
+		{
+			id: "indexer",
+			title: "indexer",
+			body: "Her ligger alle alerts. Indexeren (`9200`) er bundet til `127.0.0.1` og kan kun nås fra serveren selv, ikke engang fra Tailscale-netværket.",
+			marker: [246, 214],
+			box: [152, 212, 96, 56],
+		},
+		{
+			id: "endpoints",
+			title: "endpoints",
+			body: "Desktop og laptop kører en Wazuh-[[agent]] og Sysmon og sender events til manageren gennem Tailscale.",
+			marker: [382, 372],
+			box: [18, 368, 364, 64],
+		},
+	] satisfies Annotation[],
 };
 
 export const live = {
 	tacticsNote:
-		"Command and Control var domineret af en false positive (PowerShell policy-test), som nu er tunet væk. Tallet falder, efterhånden som de gamle alerts glider ud af 7-dagesvinduet." as
-			| string
-			| null,
+		"Command and Control var domineret af en false positive (PowerShell policy-test), som nu er tunet væk. Tallet falder, efterhånden som de gamle alerts glider ud af 7-dagesvinduet.",
 	footer:
 		"Aggregerede tal, forsinket mindst 1 time. Signeret med Ed25519 på SOC-serveren og verificeret her før visning. Hjemmesiden har ingen forbindelse ind til SOC'et.",
+	hints: {
+		agents: {
+			title: "aktive agenter",
+			body: "Wazuh-agenter, der er forbundet og sender data. Jeg overvåger 3 maskiner i alt.",
+		},
+		alerts: {
+			title: "alerts",
+			body: "Lav er regel-niveau 0–6, mellem er 7–11, og høj er 12 og derover. Tidsvinduet slutter 1 time før eksporten kørte. Det er bevidst, så siden ikke kan bruges til at se i realtid, om et angreb bliver opdaget.",
+		},
+		tactics: {
+			title: "mitre-taktikker · 7 d",
+			body: "Hvilke faser af et angreb de seneste 7 dages alerts peger på ifølge MITRE ATT&CK. En alert kan være en false positive, så tallet er ikke det samme som antal angreb.",
+		},
+		vulnerabilities: {
+			title: "sårbarheder",
+			body: "Kendte sårbarheder i installeret software på alle overvågede maskiner, fordelt på severity. Kun samlede tal, aldrig pr. maskine.",
+		},
+	} satisfies Record<string, Hint>,
 };
 
 export const vulnerabilities = {
@@ -173,11 +374,11 @@ export const vulnerabilities = {
 		title: "3.408 fund – men ikke 3.408 problemer",
 		paragraphs: [
 			"Min første baseline gav 3.408 fund på soc-01 og desktop, heraf 125 critical. Det lyder voldsomt. Men tallet alene siger ikke ret meget om, hvor meget arbejde der faktisk ligger.",
-			"Jeg grupperede fundene pr. pakke i stedet for pr. CVE, og så blev det tydeligt: 97 % af serverens fund kom fra to kernepakker. Den gamle kerne lå tilbage efter en opdatering og gav præcis de samme fund som den nye. Jeg fjernede den ubrugte kerne.",
+			"Jeg grupperede fundene pr. pakke i stedet for pr. [[cve|CVE]], og så blev det tydeligt: 97 % af serverens fund kom fra to kernepakker. Den gamle kerne lå tilbage efter en opdatering og gav præcis de samme fund som den nye. Jeg fjernede den ubrugte kerne.",
 			"På desktop kom størstedelen af fundene fra en gammel Python 3.10-installation, og nogle af critical-fundene kom fra forældede ASP.NET Core-runtimes. Desktop er ikke patchet endnu.",
 			"Kernen, serveren kører nu (`6.8.0-151`), er den nyeste, der findes – men Wazuh flagger stadig mange kernefund på den. Wazuh er kendt for at være støjende på Ubuntu-kerner. Jeg forventer, at mange af dem er markeret „not affected“ eller „deferred“ af Ubuntu eller gælder drivere, en VPS ikke bruger. Det har jeg ikke tjekket endnu. Triagen mod Ubuntus CVE-tracker er planlagt.",
 		],
-	} satisfies Writeup,
+	} satisfies Step,
 };
 
 export const stats: Stat[] = [
@@ -200,21 +401,22 @@ export const detections: Detection[] = [
 ];
 
 export const detectionNote =
-	"Jeg lavede en kontrolleret test af persistence via registry run keys. Med `reg add` lagde jeg en værdi i Run-nøglen på laptoppen, og Wazuh lavede en alert på regel `92302` (niveau 6) på under et minut.";
+	"Jeg lavede en kontrolleret test af persistence via registry run keys. Med `reg add` lagde jeg en værdi i Run-nøglen på laptoppen, og Wazuh lavede en alert på regel `92302` ([[level|niveau]] 6) på under et minut. Persistence er [[tactic|taktikken]], og Registry Run Keys er teknikken.";
 
 export const tuning = {
 	title: "niveau 15 uden risiko",
 	rule: "92213",
-	ruleName: "Executable file dropped in folder commonly used by malware",
 	technique: "T1105",
-	status: "verificeret" as Status,
+	ruleName: "Executable file dropped in folder commonly used by malware",
+	status: "verificeret" as const satisfies Status,
+	stepsLabel: "triagen trin for trin",
 	facts: [
 		{ label: "niveau", value: "15" },
 		{ label: "alerts på under et døgn", value: "866" },
 		{ label: "før tuning", value: "2/min" },
 		{ label: "efter deploy", value: "0" },
 	] satisfies Fact[],
-	sections: [
+	steps: [
 		{
 			title: "observation",
 			paragraphs: [
@@ -232,7 +434,7 @@ export const tuning = {
 			title: "bevis",
 			paragraphs: [
 				"Sysmon event 1 (process creation) viste forælderprocessen: ASUS Armoury Crate (`asus_framework.exe`). Den poller sine egne processers CPU- og hukommelsesforbrug via `gwmi win32_process`.",
-				"Jeg tjekkede binærens Authenticode-signatur. Den er gyldig, udstedt til ASUSTeK og signeret af DigiCert.",
+				"Jeg tjekkede binærens [[authenticode|Authenticode]]-signatur. Den er gyldig, udstedt til ASUSTeK og signeret af DigiCert.",
 			],
 		},
 		{
@@ -249,60 +451,66 @@ export const tuning = {
 				"0 hits efter deploy, hvor der før var 2 i minuttet. Løst og verificeret.",
 			],
 		},
-	] satisfies Writeup[],
+	] satisfies Step[],
 	lesson:
 		"En høj severity er ikke det samme som en høj risiko. Tun kun det, der er både harmløst og støjende, og gør det smalt og begrundet.",
 	related: [
 		{
 			title: "når sikkerhedsværktøjet ligner en angriber",
-			paragraphs: [
-				"Efter en genstart af agenten fik jeg Sysmon-alerts som „Discovery activity executed“ (`92031`) og „SecEdit.exe launched by powershell.exe“ (`92066`). Det var Wazuhs egen konfigurationsscanning (SCA), der kørte, fordi agenten bruger 32-bit PowerShell og SecEdit.",
-				"Reglerne kan ikke se forskel på en angribers rekognoscering og mit eget værktøj. Det er netop derfor, de skal tunes.",
+			steps: [
+				{
+					title: "observation",
+					paragraphs: [
+						"Efter en genstart af agenten fik jeg Sysmon-alerts som „Discovery activity executed“ (`92031`) og „SecEdit.exe launched by powershell.exe“ (`92066`).",
+					],
+				},
+				{
+					title: "årsag",
+					paragraphs: [
+						"Det var Wazuhs egen konfigurationsscanning ([[sca|SCA]]), der kørte, fordi agenten bruger 32-bit PowerShell og SecEdit.",
+						"Reglerne kan ikke se forskel på en angribers rekognoscering og mit eget værktøj. Det er netop derfor, de skal tunes.",
+					],
+				},
 			],
 		},
 		{
 			title: "harmløst, men bevidst ikke tunet",
-			paragraphs: [
-				"Steams hardware-updater (PyInstaller, der pakker DLL'er ud i `%TEMP%\\_MEI…`), Edges komponent-opdatering og `bun`, der pakker værktøjer ud, giver også regel `92213`.",
-				"De forekommer sjældent og er reelle „exe i Temp“-hændelser. Dem triagerer jeg manuelt i stedet for at undertrykke dem.",
+			steps: [
+				{
+					title: "observation",
+					paragraphs: [
+						"Steams hardware-updater (PyInstaller, der pakker DLL'er ud i `%TEMP%\\_MEI…`), Edges komponent-opdatering og `bun`, der pakker værktøjer ud, giver også regel `92213`.",
+					],
+				},
+				{
+					title: "vurdering",
+					paragraphs: [
+						"De forekommer sjældent og er reelle „exe i Temp“-hændelser. Reglen gør præcis det, den skal.",
+					],
+				},
+				{
+					title: "handling",
+					paragraphs: [
+						"Dem triagerer jeg manuelt i stedet for at undertrykke dem.",
+					],
+				},
 			],
 		},
-	] satisfies Writeup[],
+	] satisfies Case[],
 };
 
 export const pipeline = {
-	intro:
-		"Hjemmesiden spørger aldrig SOC'et om noget. SOC'et pusher selv data ud – udgående og signeret, én gang i timen. Der er ingen indgående forbindelse til serveren, og jeg har ikke åbnet nogen port til det.",
+	title: "live-data-pipeline",
+	description:
+		"Dataflow i én retning: soc-01 pusher signerede tal ud gennem Cloudflare WAF til API-routen på Vercel, som gemmer dem i Vercel Blob. Siden læser fra lageret og verificerer signaturen igen. Der er ingen forbindelse den anden vej, fra hjemmesiden til SOC'et.",
+	width: 360,
+	height: 544,
 	steps: [
-		{
-			name: "soc-01",
-			role: "exporter",
-			detail:
-				"Python-script, der kører som en systembruger uden login-shell. Startes af en systemd-timer hver time med op til 5 min tilfældig forsinkelse.",
-		},
-		{
-			name: "cloudflare waf",
-			role: "foran sitet",
-			detail:
-				"`/api/soc-stats` tager kun imod serverens IPv4 og IPv6 (/64). Alle andre får 403, før de når API-routen.",
-		},
-		{
-			name: "api-route",
-			role: "next.js på vercel",
-			detail:
-				"`application/json` op til 8 KB → signatur → allowlist-skema → replay-tjek.",
-		},
-		{
-			name: "vercel blob",
-			role: "privat lager",
-			detail: "Én envelope: payload og signatur.",
-		},
-		{
-			name: "/soc",
-			role: "denne side",
-			detail:
-				"Verificerer signaturen igen ved hver læsning. Er dataene over 3 timer gamle, står der „data forsinket“.",
-		},
+		{ name: "soc-01", role: "exporter" },
+		{ name: "cloudflare waf", role: "foran sitet" },
+		{ name: "api-route", role: "next.js på vercel" },
+		{ name: "vercel blob", role: "privat lager" },
+		{ name: "/soc", role: "denne side" },
 	],
 	links: [
 		"push · udgående · signeret",
@@ -313,12 +521,56 @@ export const pipeline = {
 	noReturn: "ingen forbindelse den anden vej",
 	caption:
 		"Data går kun én vej: fra soc-01 til siden. Der er ingen forbindelse den anden vej.",
+	annotations: [
+		{
+			id: "exporter",
+			title: "exporter på soc-01",
+			body: "Et Python-script, der kører som en systembruger uden login-shell. En [[systemd]]-timer starter det hver time med op til 5 min tilfældig forsinkelse. Tallene signeres med [[ed25519|Ed25519]], før de forlader serveren.",
+			marker: [266, 24],
+			box: [16, 24, 250, 56],
+		},
+		{
+			id: "waf",
+			title: "cloudflare waf",
+			body: "`/api/soc-stats` tager kun imod serverens IPv4 og IPv6 (/64). Alle andre får 403 fra [[waf|WAF'en]], før de når API-routen.",
+			marker: [266, 136],
+			box: [16, 136, 250, 56],
+		},
+		{
+			id: "api",
+			title: "api-route",
+			body: "Tager kun imod `application/json` op til 8 KB. Tjekker signaturen, et strengt allowlist-skema og [[replay|replay]]: data skal være nyere end det gemte og højst 2 timer gamle.",
+			marker: [266, 248],
+			box: [16, 248, 250, 56],
+		},
+		{
+			id: "blob",
+			title: "vercel blob",
+			body: "Et privat lager med én envelope: payload og signatur.",
+			marker: [266, 360],
+			box: [16, 360, 250, 56],
+		},
+		{
+			id: "page",
+			title: "/soc",
+			body: "Verificerer signaturen igen ved hver læsning, så selv nogen med adgang til lageret ikke kan plante falske tal. Er dataene over 3 timer gamle, står der „data forsinket“.",
+			marker: [266, 472],
+			box: [16, 472, 250, 56],
+		},
+		{
+			id: "no-return",
+			title: "ingen vej tilbage",
+			body: "Hjemmesiden spørger aldrig SOC'et om noget. Der er ingen indgående forbindelse til serveren, og der er ikke åbnet nogen port til det.",
+			marker: [320, 488],
+			box: [306, 40, 40, 428],
+		},
+	] satisfies Annotation[],
 	exposure: {
 		value: "1.3",
 		max: "10",
 		verdict: "OK",
 		label: "exposure-score",
-		note: "Målt med `systemd-analyze security` på exporter-servicen. De fleste standardservices ligger på 9–10.",
+		note: "Målt med `systemd-analyze security` på exporter-servicen. De fleste standardservices ligger på 9⁠–⁠10.",
 	},
 	layers: [
 		"Read-only OpenSearch-bruger med kun `read` på tre indeks-mønstre: alerts, monitoring og sårbarheder.",
@@ -335,7 +587,7 @@ export const pipeline = {
 		"En forfalsket signatur, data uden for skemaet og en gentaget push bliver alle afvist (401/409). WAF-reglen er testet fra en fremmed maskine (403) og fra serveren (push accepteret).",
 	minimization: {
 		intro:
-			"Kun aggregerede tal forlader serveren, og tidsvinduet slutter 1 time før kørslen. Det er bevidst.",
+			"Kun aggregerede tal forlader serveren, og tidsvinduet slutter 1 time før kørslen. Det er bevidst [[minimization|data minimization]].",
 		included: [
 			"aktive agenter",
 			"alerts 24 t og 7 d fordelt på lav/mellem/høj",
@@ -361,42 +613,44 @@ export const fixes: Fix[] = [
 	{
 		problem:
 			"Wazuh-dashboardet var kortvarigt tilgængeligt på den offentlige IP",
-		found: "Test af begge IP'er",
+		found: "Test af begge IP'er.",
 		fix: "Én Docker-port var ikke bundet til Tailscale, fordi Docker omgår UFW. Alle porte er nu bundet eksplicit, og stakken er udrullet igen.",
 	},
 	{
 		problem: "Windows-agenten blev ikke installeret",
-		found: "Servicen fandtes ikke efter installationen",
+		found: "Servicen fandtes ikke efter installationen.",
 		fix: "`msiexec /q` fejler lydløst uden administratorrettigheder og kører asynkront. Installationen køres nu som administrator og venter, til den er færdig.",
 	},
 	{
 		problem: "Sysmon-loggen blev læst to gange",
-		found: "Advarsel om dubletter i agentloggen",
+		found: "Advarsel om dubletter i agentloggen.",
 		fix: "Konfigurationen fandtes både lokalt og centralt. Den lokale er fjernet.",
 	},
 	{
 		problem: "Langsomt dashboard",
-		found: "`tailscale ping` viste, at trafikken gik via relay (DERP)",
+		found: "`tailscale ping` viste, at trafikken gik via relay (DERP).",
 		fix: "WireGuard-porten er åbnet for direkte forbindelser. På restriktive netværk falder Tailscale tilbage til relay.",
 	},
 	{
 		problem: "Gammel kerne gav dobbelte sårbarhedsfund",
-		found: "Gruppering af fund pr. pakke",
+		found: "Gruppering af fund pr. pakke.",
 		fix: "Den ubrugte kerne er fjernet.",
 	},
 	{
 		problem: "WAF-reglen blokerede min egen server",
-		found: "Cloudflares firewall-log viste blokering fra serverens IPv6",
+		found: "Cloudflares firewall-log viste blokering fra serverens IPv6.",
 		fix: "Serverens IPv6-subnet er tilføjet til reglen ved siden af IPv4.",
 	},
 	{
 		problem:
 			"Dashboardet hang i et loop mellem health check og overview efter en genstart",
 		found:
-			"`api.log` viste „daemons not ready (restarting)“, selvom `wazuh-control status` viste, at alt kørte",
-		fix: "Genstartsknappen i dashboardet efterlod en `.restart`-markørfil, som overlevede en `docker restart`. Filen er slettet, og manageren genstartes nu altid med `docker restart`.",
+			"`api.log` viste „daemons not ready (restarting)“, selvom `wazuh-control status` viste, at alt kørte.",
+		fix: "Genstart efterlod runtime-filer i containeren: en `.restart`-markør fra dashboardets genstartsknap og forældede PID-filer, der fik `wazuh-modulesd` til at fejle. `docker restart` genskaber ikke containeren, så filerne overlevede. Nu genskaber jeg manageren med `docker compose up -d --force-recreate`, så runtime-mappen er ren, mens data og regler ligger sikkert i volumes.",
 	},
 ];
+
+export const fixSteps = { found: "opdaget", fix: "løsning" };
 
 export const limitations: Card[] = [
 	{

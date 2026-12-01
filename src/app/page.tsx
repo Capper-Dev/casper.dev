@@ -1,5 +1,7 @@
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { DiscordIcon, GithubIcon } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
+import { linkClass } from "@/components/ui/styles";
 import { contacts, projects } from "@/lib/content";
 
 const icons = {
@@ -18,7 +20,7 @@ export default function HomePage() {
 					<h1 className="text-5xl font-bold tracking-tight md:text-6xl">
 						casper
 					</h1>
-					<p className="mt-3 text-neutral-500">
+					<p className="text-muted mt-3">
 						developer &amp; designer from denmark
 					</p>
 					<nav aria-label="Contact" className="mt-5 flex gap-5">
@@ -32,7 +34,7 @@ export default function HomePage() {
 									aria-label={c.label}
 									target={external ? "_blank" : undefined}
 									rel={external ? "noopener noreferrer" : undefined}
-									className="text-neutral-600 transition-colors duration-200 hover:text-white focus-visible:text-white"
+									className={linkClass}
 								>
 									<Icon className="size-4.5" />
 								</a>
@@ -55,13 +57,13 @@ export default function HomePage() {
 									href={project.href}
 									target={internal ? undefined : "_blank"}
 									rel={internal ? undefined : "noopener noreferrer"}
-									className="group inline-flex items-center gap-2 py-3 text-neutral-500 transition-colors duration-200 hover:text-white focus-visible:text-white"
+									className={`group inline-flex items-center gap-2 py-3 ${linkClass}`}
 								>
 									{project.title}
 									{project.private && (
-										<span className="ml-1 rounded-sm border border-neutral-800 px-1.5 py-px font-mono text-[10px] tracking-widest text-neutral-600 uppercase transition-colors duration-200 group-hover:border-neutral-700 group-hover:text-neutral-400">
+										<Badge className="ml-1 transition-colors duration-200 group-hover:border-neutral-700 group-hover:text-neutral-400">
 											private
-										</span>
+										</Badge>
 									)}
 									<Arrow
 										className="size-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"

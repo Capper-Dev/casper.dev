@@ -1,19 +1,34 @@
 # casper.dev
 
-My personal portfolio: a single, fast, fully static page listing what I've built.
+My personal portfolio: a fast, mostly static site listing what I've built, plus a write-up of my home SOC at `/soc`.
 
 ## Stack
 
-- Next.js 16 (App Router, every route prerendered as static)
-- React 19 Server Components, no client-side JavaScript of its own
-- Tailwind CSS 4
-- Biome + Bun
+- Next.js 16 (App Router). `/` is static; `/soc` is prerendered and revalidated every 5 minutes.
+- React 19 Server Components by default. Client components only where there is interaction: glossary tooltips, annotated diagrams, section navigation and presentation mode (lazy-loaded).
+- Tailwind CSS 4, TypeScript 7, Biome, Bun.
 
 ## Development
 
 ```bash
 bun install
 bun run dev
+bun run check:write
+bun run build
 ```
 
-Projects and contact links live in `src/lib/content.ts`. Numbers, detections and text for the home-soc page live in `src/lib/soc.ts`; set `after` to a number once it has been measured.
+## Content
+
+- `src/lib/content.ts`: projects and contact links.
+- `src/lib/soc.ts`: everything on the home-soc page: numbers, detections, write-ups, diagram annotations. Set `after` to a number once it has been measured.
+- `src/lib/soc-glossary.ts`: glossary entries. Reference them from any text in `soc.ts` with `[[id]]` or `[[id|label]]`; wrap technical values in backticks.
+
+## Live SOC data
+
+`/api/soc-stats` accepts Ed25519-signed, aggregated stats pushed from the SOC server and stores them in Vercel Blob. The page re-verifies the signature on every read. Required env vars: `SOC_STATS_PUBLIC_KEY` and the Vercel Blob token.
+
+## Security headers
+
+Set in `next.config.ts`: CSP, HSTS, `X-Frame-Options`, `frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` and `Permissions-Policy`.
+
+`script-src` keeps `'unsafe-inline'` because Next.js inlines its RSC bootstrap scripts. Removing it requires a per-request nonce, which would force every page to render dynamically. The site has no user input, forms or third-party scripts, so the static pages are worth more than the nonce here.

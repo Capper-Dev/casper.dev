@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { linkClass } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
 	title: "404",
@@ -11,11 +12,8 @@ export default function NotFound() {
 		<main className="flex min-h-dvh items-center justify-center px-6">
 			<div className="w-full max-w-md">
 				<h1 className="text-5xl font-bold tracking-tight md:text-6xl">404</h1>
-				<p className="mt-3 text-neutral-500">page not found.</p>
-				<Link
-					href="/"
-					className="mt-5 inline-block text-neutral-500 transition-colors duration-200 hover:text-white"
-				>
+				<p className="text-muted mt-3">page not found.</p>
+				<Link href="/" className={`mt-5 inline-block ${linkClass}`}>
 					go back
 				</Link>
 			</div>

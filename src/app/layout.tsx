@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { siteUrl } from "@/lib/content";
+import { colors } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,7 +19,7 @@ const description =
 	"Hi, I'm Casper Truberg, a self-taught developer building modern web apps with React, TypeScript, and Next.js. Welcome to my portfolio.";
 
 export const viewport: Viewport = {
-	themeColor: "#0a0a0a",
+	themeColor: colors.canvas,
 	colorScheme: "dark",
 };
 
@@ -72,13 +73,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
 		<html
 			lang="en"
-			className={`${geistSans.variable} ${geistMono.variable} bg-[#0a0a0a]`}
+			className={`${geistSans.variable} ${geistMono.variable} bg-canvas`}
 		>
 			<body className="font-sans text-neutral-100 antialiased">
 				{children}
 				<script
 					type="application/ld+json"
-					dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
+					}}
 				/>
 			</body>
 		</html>
