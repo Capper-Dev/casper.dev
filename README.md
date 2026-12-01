@@ -16,4 +16,4 @@ bun install
 bun run dev
 ```
 
-Projects and contact links live in `src/lib/content.ts`.
+Projects and contact links live in `src/lib/content.ts`. Numbers, detections and text for the home-soc page live in `src/lib/soc.ts`; set `after` to a number once it has been measured.

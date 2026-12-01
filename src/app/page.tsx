@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { DiscordIcon, GithubIcon } from "@/components/icons";
 import { contacts, projects } from "@/lib/content";
 
@@ -42,31 +42,35 @@ export default function HomePage() {
 				</header>
 
 				<ul aria-label="Projects">
-					{projects.map((project, i) => (
-						<li
-							key={project.title}
-							className="motion-safe:animate-rise-sm"
-							style={{ animationDelay: `${(i + 3) * STAGGER_MS}ms` }}
-						>
-							<a
-								href={project.href}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="group inline-flex items-center gap-2 py-3 text-neutral-500 transition-colors duration-200 hover:text-white focus-visible:text-white"
+					{projects.map((project, i) => {
+						const internal = project.href.startsWith("/");
+						const Arrow = internal ? ArrowRight : ArrowUpRight;
+						return (
+							<li
+								key={project.title}
+								className="motion-safe:animate-rise-sm"
+								style={{ animationDelay: `${(i + 3) * STAGGER_MS}ms` }}
 							>
-								{project.title}
-								{project.private && (
-									<span className="ml-1 rounded-sm border border-neutral-800 px-1.5 py-px font-mono text-[10px] tracking-widest text-neutral-600 uppercase transition-colors duration-200 group-hover:border-neutral-700 group-hover:text-neutral-400">
-										private
-									</span>
-								)}
-								<ArrowUpRight
-									className="size-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
-									strokeWidth={2}
-								/>
-							</a>
-						</li>
-					))}
+								<a
+									href={project.href}
+									target={internal ? undefined : "_blank"}
+									rel={internal ? undefined : "noopener noreferrer"}
+									className="group inline-flex items-center gap-2 py-3 text-neutral-500 transition-colors duration-200 hover:text-white focus-visible:text-white"
+								>
+									{project.title}
+									{project.private && (
+										<span className="ml-1 rounded-sm border border-neutral-800 px-1.5 py-px font-mono text-[10px] tracking-widest text-neutral-600 uppercase transition-colors duration-200 group-hover:border-neutral-700 group-hover:text-neutral-400">
+											private
+										</span>
+									)}
+									<Arrow
+										className="size-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
+										strokeWidth={2}
+									/>
+								</a>
+							</li>
+						);
+					})}
 				</ul>
 			</div>
 		</main>
