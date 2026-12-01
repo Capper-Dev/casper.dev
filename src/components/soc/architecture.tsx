@@ -1,15 +1,11 @@
-const services = [
-	{ x: 34, name: "manager" },
-	{ x: 152, name: "indexer" },
-	{ x: 270, name: "dashboard" },
-];
+import { architecture } from "@/lib/soc";
 
-const endpoints = [
-	{ x: 18, name: "desktop" },
-	{ x: 214, name: "laptop" },
-];
+const serviceX = [34, 152, 270];
+const endpointX = [18, 214];
 
 export function Architecture() {
+	const { server } = architecture;
+
 	return (
 		<figure>
 			<svg
@@ -18,17 +14,8 @@ export function Architecture() {
 				aria-labelledby="arch-title arch-desc"
 				className="mx-auto w-full max-w-[520px] font-mono"
 			>
-				<title id="arch-title">home-soc arkitektur</title>
-				<desc id="arch-desc">
-					Et privat Tailscale-netværk indeholder serveren soc-01, der kører
-					Wazuh manager, indexer og dashboard og selv har en Wazuh-agent.
-					Indexeren kan kun nås fra serveren selv. Netværket indeholder også to
-					Windows-endpoints, desktop og laptop, der hver kører Wazuh-agent og
-					Sysmon. Begge endpoints sender events til manageren over Tailscale, og
-					laptoppen tilgår dashboardet som admin. En forbindelse fra internettet
-					til serveren er blokeret: ingen SOC-porte er exposed. Den eneste
-					offentlige port er Tailscales WireGuard-port.
-				</desc>
+				<title id="arch-title">{architecture.title}</title>
+				<desc id="arch-desc">{architecture.description}</desc>
 				<defs>
 					<marker
 						id="arch-arrow"
@@ -57,7 +44,7 @@ export function Architecture() {
 					textAnchor="middle"
 					className="fill-neutral-400 text-[13px]"
 				>
-					internet
+					{architecture.internet}
 				</text>
 				<line
 					x1="200"
@@ -68,10 +55,10 @@ export function Architecture() {
 					className="stroke-red-400/60"
 				/>
 				<text x="216" y="64" className="fill-red-400 text-[11px]">
-					ingen exposed SOC-porte
+					{architecture.exposure}
 				</text>
 				<text x="216" y="80" className="fill-neutral-500 text-[11px]">
-					kun wireguard · 41641/udp
+					{architecture.publicPort}
 				</text>
 
 				<rect
@@ -89,7 +76,7 @@ export function Architecture() {
 					<line x1="206" y1="90" x2="194" y2="102" />
 				</g>
 				<text x="16" y="118" className="fill-neutral-200 text-[12px]">
-					tailscale-netværk
+					{architecture.network}
 				</text>
 				<text
 					x="384"
@@ -97,7 +84,7 @@ export function Architecture() {
 					textAnchor="end"
 					className="fill-neutral-500 text-[11px]"
 				>
-					wireguard · privat
+					{architecture.networkNote}
 				</text>
 
 				<rect
@@ -113,7 +100,7 @@ export function Architecture() {
 					y="158"
 					className="fill-neutral-100 text-[13px] font-semibold"
 				>
-					soc-01
+					{server.name}
 				</text>
 				<text
 					x="366"
@@ -121,12 +108,12 @@ export function Architecture() {
 					textAnchor="end"
 					className="fill-neutral-500 text-[11px]"
 				>
-					ubuntu 24.04 · docker
+					{server.platform}
 				</text>
-				{services.map((s) => (
-					<g key={s.name}>
+				{server.services.map((name, i) => (
+					<g key={name}>
 						<rect
-							x={s.x}
+							x={serviceX[i]}
 							y="212"
 							width="96"
 							height="56"
@@ -134,7 +121,7 @@ export function Architecture() {
 							className="fill-[#0a0a0a] stroke-neutral-700"
 						/>
 						<text
-							x={s.x + 48}
+							x={serviceX[i] + 48}
 							y="235"
 							textAnchor="middle"
 							className="fill-neutral-500 text-[11px]"
@@ -142,12 +129,12 @@ export function Architecture() {
 							wazuh
 						</text>
 						<text
-							x={s.x + 48}
+							x={serviceX[i] + 48}
 							y="254"
 							textAnchor="middle"
 							className="fill-neutral-200 text-[13px]"
 						>
-							{s.name}
+							{name}
 						</text>
 					</g>
 				))}
@@ -155,12 +142,16 @@ export function Architecture() {
 					<line x1="130" y1="240" x2="150" y2="240" />
 					<line x1="248" y1="240" x2="268" y2="240" />
 				</g>
-				<text x="34" y="182" className="fill-neutral-500 text-[11px]">
-					indexer kun på localhost · egen wazuh-agent
-				</text>
-				<text x="34" y="198" className="fill-neutral-500 text-[11px]">
-					ufw default deny · kun tailscale0
-				</text>
+				{server.notes.map((note, i) => (
+					<text
+						key={note}
+						x="34"
+						y={182 + i * 16}
+						className="fill-neutral-500 text-[11px]"
+					>
+						{note}
+					</text>
+				))}
 
 				<g
 					fill="none"
@@ -168,57 +159,61 @@ export function Architecture() {
 					className="stroke-neutral-500"
 				>
 					<path d="M82 368V270" />
-					<path d="M250 368V330H98V270" />
-					<path d="M318 368V270" strokeDasharray="4 4" />
+					<path d="M298 368V330H98V270" />
 				</g>
 				<text
-					x="174"
+					x="198"
 					y="322"
 					textAnchor="middle"
 					className="fill-neutral-400 text-[11px]"
 				>
-					events · wireguard
-				</text>
-				<text x="326" y="334" className="fill-neutral-400 text-[11px]">
-					admin
+					{architecture.flow}
 				</text>
 
-				{endpoints.map((e) => (
+				{architecture.endpoints.map((e, i) => (
 					<g key={e.name}>
 						<rect
-							x={e.x}
+							x={endpointX[i]}
 							y="368"
 							width="168"
 							height="64"
 							rx="6"
 							className="fill-[#0a0a0a] stroke-neutral-800"
 						/>
-						<circle cx={e.x + 18} cy="389" r="3" className="fill-emerald-400" />
-						<text x={e.x + 30} y="393" className="fill-neutral-100 text-[13px]">
+						<circle
+							cx={endpointX[i] + 18}
+							cy="389"
+							r="3"
+							className="fill-emerald-400"
+						/>
+						<text
+							x={endpointX[i] + 30}
+							y="393"
+							className="fill-neutral-100 text-[13px]"
+						>
 							{e.name}
 						</text>
 						<text
-							x={e.x + 154}
+							x={endpointX[i] + 154}
 							y="393"
 							textAnchor="end"
 							className="fill-neutral-500 text-[11px]"
 						>
-							windows
+							{e.os}
 						</text>
 						<text
-							x={e.x + 84}
+							x={endpointX[i] + 84}
 							y="416"
 							textAnchor="middle"
 							className="fill-neutral-400 text-[11px]"
 						>
-							wazuh-agent + sysmon
+							{e.agent}
 						</text>
 					</g>
 				))}
 			</svg>
 			<figcaption className="mt-4 text-sm text-neutral-500">
-				Alt kører inde i tailnettet. Endpoints sender events til manageren, og
-				dashboardet tilgås kun via Tailscale.
+				{architecture.caption}
 			</figcaption>
 		</figure>
 	);

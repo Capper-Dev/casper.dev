@@ -77,9 +77,7 @@ export function LiveStats({
 						<span
 							aria-hidden="true"
 							className={`size-2 rounded-full ${
-								stale
-									? "bg-neutral-600"
-									: "bg-emerald-400 motion-safe:animate-pulse"
+								stale ? "bg-neutral-600" : "bg-emerald-400"
 							}`}
 						/>
 						live

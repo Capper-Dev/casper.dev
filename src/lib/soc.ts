@@ -90,7 +90,7 @@ export const security: Card[] = [
 	},
 	{
 		title: "docker omgår ufw",
-		body: "Docker skriver sine egne iptables-regler, så en publiceret port ryger uden om UFW. Det opdagede jeg, da dashboardet kortvarigt kunne nås på den offentlige IP. Nu er alle porte bundet eksplicit, og jeg stoler ikke på firewallen alene.",
+		body: "Dashboardet kunne kortvarigt nås på den offentlige IP. Det fandt jeg ved at teste begge IP'er. Én Docker-port var ikke bundet til Tailscale, og Docker omgår UFW. Nu er alle porte bundet eksplicit, og stakken er udrullet igen.",
 		status: "fundet og rettet",
 	},
 	{
@@ -117,9 +117,36 @@ export const ops: string[] = [
 	"dashboardets opstartstjek slået fra for hurtigere indlæsning",
 ];
 
+export const architecture = {
+	title: "home-soc arkitektur",
+	description:
+		"Et privat Tailscale-netværk indeholder serveren soc-01, der kører Wazuh manager, indexer og dashboard og selv har en Wazuh-agent. Indexeren kan kun nås fra serveren selv. Netværket indeholder også to Windows-endpoints, desktop og laptop, der hver kører Wazuh-agent og Sysmon og sender events til manageren over Tailscale. Fra internettet er der ingen exposed SOC-porte. Den eneste offentlige port er Tailscales WireGuard-port.",
+	internet: "internet",
+	exposure: "ingen exposed SOC-porte",
+	publicPort: "kun wireguard · 41641/udp",
+	network: "tailscale-netværk",
+	networkNote: "wireguard · privat",
+	server: {
+		name: "soc-01",
+		platform: "ubuntu 24.04 · docker",
+		notes: [
+			"indexer kun på localhost · egen wazuh-agent",
+			"ufw default deny · kun tailscale0",
+		],
+		services: ["manager", "indexer", "dashboard"],
+	},
+	endpoints: [
+		{ name: "desktop", os: "windows", agent: "wazuh-agent + sysmon" },
+		{ name: "laptop", os: "windows", agent: "wazuh-agent + sysmon" },
+	],
+	flow: "events · wireguard",
+	caption:
+		"Alt kører inde i tailnettet. Endpoints sender events til manageren, og dashboardet kan kun nås via Tailscale.",
+};
+
 export const live = {
 	tacticsNote:
-		"Command and Control er lige nu domineret af en kendt false positive (PowerShells policy-test), som er under tuning." as
+		"Command and Control var domineret af en false positive (PowerShell policy-test), som nu er tunet væk. Tallet falder, efterhånden som de gamle alerts glider ud af 7-dagesvinduet." as
 			| string
 			| null,
 	footer:
@@ -157,6 +184,7 @@ export const stats: Stat[] = [
 	{ label: "overvågede maskiner", value: 3, detail: "1 linux · 2 windows" },
 	{ label: "verificerede detections", value: 1, detail: "mitre att&ck" },
 	{ label: "false positives analyseret", value: 2 },
+	{ label: "custom tuning-regler", value: 1, detail: "child af 92213" },
 	{ label: "offentligt exposed SOC-porte", value: 0, tone: "ok" },
 ];
 
@@ -172,50 +200,74 @@ export const detections: Detection[] = [
 ];
 
 export const detectionNote =
-	"Jeg lavede en kontrolleret test af persistence via registry run keys. Med `reg add` lagde jeg en værdi i Run-nøglen – samme trick, som malware bruger for at starte ved login. Sysmon fangede ændringen, og Wazuh lavede en alert på regel `92302` på under et minut.";
+	"Jeg lavede en kontrolleret test af persistence via registry run keys. Med `reg add` lagde jeg en værdi i Run-nøglen på laptoppen, og Wazuh lavede en alert på regel `92302` (niveau 6) på under et minut.";
 
 export const tuning = {
 	title: "niveau 15 uden risiko",
 	rule: "92213",
 	ruleName: "Executable file dropped in folder commonly used by malware",
-	status: "under undersøgelse" as Status,
+	technique: "T1105",
+	status: "verificeret" as Status,
 	facts: [
 		{ label: "niveau", value: "15" },
-		{ label: "mitre", value: "T1105" },
 		{ label: "alerts på under et døgn", value: "866" },
-		{ label: "powershell-starter pr. minut", value: "2" },
+		{ label: "før tuning", value: "2/min" },
+		{ label: "efter deploy", value: "0" },
 	] satisfies Fact[],
 	sections: [
 		{
-			title: "sådan fandt jeg den",
+			title: "observation",
 			paragraphs: [
-				"Jeg eksporterede alle alerts på niveau 12 og derover og grupperede dem efter regel. Én regel stak helt af: `92213` fyrede 866 gange på under et døgn. Da jeg kiggede på tidsmønsteret, kom de i et fast tempo – to i minuttet.",
-				"Det var også grunden til, at Command and Control var den største MITRE-taktik i min live-statistik.",
+				"Jeg eksporterede alle alerts på niveau 12 og derover og grupperede dem efter regel og tid. Én regel stak helt af: `92213` fyrede 866 gange på under et døgn, to gange i minuttet.",
+				"Næsten alle var filer med navnet `__PSScriptPolicyTest_*.ps1` i `%TEMP%`. Det var også grunden til, at Command and Control var den største MITRE-taktik i min live-statistik.",
 			],
 		},
 		{
-			title: "hvad filen faktisk er",
+			title: "hypotese",
 			paragraphs: [
-				"Næsten alle alerts var filer med navnet `__PSScriptPolicyTest_*.ps1` i `%TEMP%`. Den fil laver PowerShell selv, hver gang den starter, for at teste execution policy – og sletter den igen med det samme. Og en 32-bit PowerShell startede to gange i minuttet.",
+				"Den fil laver PowerShell selv, hver gang den starter, for at teste execution policy, og sletter den igen med det samme. Tidsmønsteret viste, at en 32-bit PowerShell startede præcis hvert 30. sekund. Noget kørte altså PowerShell på en timer. Spørgsmålet var hvad, og om det var harmløst.",
 			],
 		},
 		{
-			title: "hvorfor ikke bare slå reglen fra",
+			title: "bevis",
 			paragraphs: [
-				"Fordi reglen ikke er forkert. En script-fil, der dukker op i `%TEMP%`, er præcis den slags, jeg gerne vil se, hvis noget henter en payload ned. Slår jeg reglen fra, er jeg blind for det.",
-				"Planen er en smal undtagelse for præcis den proces og det filnavn – ikke mere. Men jeg har ikke fundet forælderprocessen endnu, så det er stadig under undersøgelse.",
+				"Sysmon event 1 (process creation) viste forælderprocessen: ASUS Armoury Crate (`asus_framework.exe`). Den poller sine egne processers CPU- og hukommelsesforbrug via `gwmi win32_process`.",
+				"Jeg tjekkede binærens Authenticode-signatur. Den er gyldig, udstedt til ASUSTeK og signeret af DigiCert.",
+			],
+		},
+		{
+			title: "smal undtagelse",
+			paragraphs: [
+				"Jeg slog ikke reglen fra. En exe- eller script-fil i `%TEMP%` er præcis den slags, jeg gerne vil se, hvis noget henter en payload ned.",
+				"I stedet lavede jeg en custom regel som child af `92213` med niveau `0`. Den matcher kun præcis 32-bit PowerShell-stien og filnavnsmønstret `__PSScriptPolicyTest_xxxxxxxx.xxx.ps1`. Alle andre exe- og script-filer i Temp giver stadig niveau 15. Konfigurationen blev valideret med `wazuh-analysisd -t` før deploy.",
+				"Begrænsningen er, at Sysmons fil-events ikke har forælderprocessen med, så undtagelsen kan ikke låses til ASUS alene. Det accepterer jeg, fordi selve policy-testfilen altid er harmløs. Ondsindet PowerShell fanges af andre regler, som ser på kommandolinjen og processen.",
+			],
+		},
+		{
+			title: "verifikation",
+			paragraphs: [
+				"0 hits efter deploy, hvor der før var 2 i minuttet. Løst og verificeret.",
 			],
 		},
 	] satisfies Writeup[],
 	lesson:
-		"En høj severity er ikke det samme som en høj risiko. Regler skal tunes til miljøet – men smalt og begrundet.",
-	secondary: {
-		title: "når sikkerhedsværktøjet ligner en angriber",
-		paragraphs: [
-			"Efter en genstart af agenten fik jeg Sysmon-alerts som „Discovery activity executed“ (`92031`) og „SecEdit.exe launched by powershell.exe“ (`92066`). Det var Wazuhs egen konfigurationsscanning (SCA), der kørte – agenten bruger 32-bit PowerShell og SecEdit.",
-			"Reglerne kan ikke se forskel på en angribers rekognoscering og mit eget værktøj. Det er netop derfor, de skal tunes.",
-		],
-	} satisfies Writeup,
+		"En høj severity er ikke det samme som en høj risiko. Tun kun det, der er både harmløst og støjende, og gør det smalt og begrundet.",
+	related: [
+		{
+			title: "når sikkerhedsværktøjet ligner en angriber",
+			paragraphs: [
+				"Efter en genstart af agenten fik jeg Sysmon-alerts som „Discovery activity executed“ (`92031`) og „SecEdit.exe launched by powershell.exe“ (`92066`). Det var Wazuhs egen konfigurationsscanning (SCA), der kørte, fordi agenten bruger 32-bit PowerShell og SecEdit.",
+				"Reglerne kan ikke se forskel på en angribers rekognoscering og mit eget værktøj. Det er netop derfor, de skal tunes.",
+			],
+		},
+		{
+			title: "harmløst, men bevidst ikke tunet",
+			paragraphs: [
+				"Steams hardware-updater (PyInstaller, der pakker DLL'er ud i `%TEMP%\\_MEI…`), Edges komponent-opdatering og `bun`, der pakker værktøjer ud, giver også regel `92213`.",
+				"De forekommer sjældent og er reelle „exe i Temp“-hændelser. Dem triagerer jeg manuelt i stedet for at undertrykke dem.",
+			],
+		},
+	] satisfies Writeup[],
 };
 
 export const pipeline = {
@@ -301,6 +353,7 @@ export const pipeline = {
 	fixes: [
 		"Cloudflare blokerede Pythons standard-user-agent. Eksporten bruger nu sin egen user-agent.",
 		"Apex-domænet redirecter til `www`, og Python følger ikke redirects for POST. Eksporten sender derfor direkte til den endelige adresse.",
+		"Den første WAF-regel blokerede min egen server, fordi den forbinder via IPv6, og reglen kun havde IPv4. Det så jeg i Cloudflares firewall-log og rettede det ved at tilføje serverens IPv6-subnet.",
 	],
 };
 
@@ -336,6 +389,13 @@ export const fixes: Fix[] = [
 		found: "Cloudflares firewall-log viste blokering fra serverens IPv6",
 		fix: "Serverens IPv6-subnet er tilføjet til reglen ved siden af IPv4.",
 	},
+	{
+		problem:
+			"Dashboardet hang i et loop mellem health check og overview efter en genstart",
+		found:
+			"`api.log` viste „daemons not ready (restarting)“, selvom `wazuh-control status` viste, at alt kørte",
+		fix: "Genstartsknappen i dashboardet efterlod en `.restart`-markørfil, som overlevede en `docker restart`. Filen er slettet, og manageren genstartes nu altid med `docker restart`.",
+	},
 ];
 
 export const limitations: Card[] = [
@@ -363,10 +423,9 @@ export const limitations: Card[] = [
 
 export const roadmap: RoadmapItem[] = [
 	{
-		title: "find forælderprocessen og lav en smal undtagelse for regel `92213`",
+		title: "triage af resterende kernefund mod Ubuntus CVE-tracker",
 		status: "planlagt",
 	},
-	{ title: "triage af resterende kernefund", status: "planlagt" },
 	{
 		title: "patching af desktop og en ny sårbarheds-baseline",
 		status: "planlagt",

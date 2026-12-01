@@ -262,11 +262,11 @@ export default async function SocPage() {
 						</table>
 					</div>
 
-					<dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+					<dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
 						{stats.map((stat) => (
 							<div
 								key={stat.label}
-								className={`flex flex-col ${cardClass} p-4`}
+								className={`flex flex-col ${cardClass} p-4 last:col-span-2 sm:last:col-span-1`}
 							>
 								<dt className="order-2 mt-2 text-xs text-neutral-500">
 									{stat.label}
@@ -373,6 +373,10 @@ export default async function SocPage() {
 						<p className="mt-2 text-sm text-neutral-500">
 							regel{" "}
 							<span className="font-mono text-neutral-300">{tuning.rule}</span>{" "}
+							·{" "}
+							<span className="font-mono text-neutral-300">
+								{tuning.technique}
+							</span>{" "}
 							· <span className="font-mono">{tuning.ruleName}</span>
 						</p>
 						<dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -390,28 +394,35 @@ export default async function SocPage() {
 								</div>
 							))}
 						</dl>
-						<div className="mt-8 space-y-8">
-							{tuning.sections.map((s) => (
-								<div key={s.title}>
-									<h4 className="mb-3 font-medium text-neutral-200">
+						<ol aria-label="Triage" className="mt-8 space-y-8">
+							{tuning.sections.map((s, i) => (
+								<li key={s.title}>
+									<h4 className="mb-3 flex items-baseline gap-3 font-medium text-neutral-200">
+										<span
+											aria-hidden="true"
+											className="font-mono text-xs text-neutral-600 tabular-nums"
+										>
+											{String(i + 1).padStart(2, "0")}
+										</span>
 										{s.title}
 									</h4>
 									<Paragraphs items={s.paragraphs} />
-								</div>
+								</li>
 							))}
-						</div>
+						</ol>
 						<blockquote className="mt-8 border-l border-neutral-700 pl-4 text-neutral-200">
 							{tuning.lesson}
 						</blockquote>
 					</article>
-					<div className="mt-8">
-						<Disclosure
-							summary={
-								<span className="font-medium">{tuning.secondary.title}</span>
-							}
-						>
-							<Paragraphs items={tuning.secondary.paragraphs} />
-						</Disclosure>
+					<div className="mt-8 space-y-3">
+						{tuning.related.map((r) => (
+							<Disclosure
+								key={r.title}
+								summary={<span className="font-medium">{r.title}</span>}
+							>
+								<Paragraphs items={r.paragraphs} />
+							</Disclosure>
+						))}
 					</div>
 				</Section>
 
@@ -529,7 +540,12 @@ export default async function SocPage() {
 									aria-hidden="true"
 									className="absolute top-2 -left-[27.5px] size-1.5 rounded-full bg-neutral-300"
 								/>
-								<h3 className="font-medium text-neutral-100">{f.problem}</h3>
+								<div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+									<h3 className="min-w-0 flex-1 basis-60 font-medium text-neutral-100">
+										{f.problem}
+									</h3>
+									<StatusBadge status="fundet og rettet" className="mt-1" />
+								</div>
 								<dl className="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[5.5rem_1fr] sm:gap-y-2">
 									<dt className={`${labelClass} sm:pt-0.5`}>opdaget</dt>
 									<dd className="text-neutral-500">
