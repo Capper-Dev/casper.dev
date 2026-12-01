@@ -1,10 +1,24 @@
 export type Tone = "ok" | "warn" | "alert";
 
-type BeforeAfter = {
+export type Status =
+	| "verificeret"
+	| "under undersøgelse"
+	| "planlagt"
+	| "fundet og rettet"
+	| "accepteret"
+	| "på pause";
+
+type Comparison = {
 	label: string;
 	before: number;
 	after: number | null;
 	tone?: Tone;
+};
+
+type SeverityRow = {
+	severity: string;
+	before: number;
+	after: number | null;
 };
 
 type Stat = {
@@ -20,13 +34,13 @@ type Detection = {
 	rule: number;
 	level: number;
 	result: string;
-	tone: Tone;
+	status: Status;
 };
 
-type SecurityItem = {
+type Card = {
 	title: string;
 	body: string;
-	note?: string;
+	status?: Status;
 };
 
 type Writeup = {
@@ -34,109 +48,344 @@ type Writeup = {
 	paragraphs: string[];
 };
 
+type Fact = {
+	label: string;
+	value: string;
+};
+
+type Fix = {
+	problem: string;
+	found: string;
+	fix: string;
+};
+
 type RoadmapItem = {
 	title: string;
-	status: "planlagt" | "på pause";
+	status: Status;
 };
 
 export const soc = {
 	title: "home-soc",
 	summary:
-		"Et self-hosted Security Operations Center bygget på Wazuh (open source SIEM/XDR). Det overvåger tre maskiner centralt, opdager mistænkelig adfærd med Sysmon og scanner for sårbar software. Hele SOC'et er kun tilgængeligt via et privat Tailscale-netværk – intet SOC-panel eller agent-port er exposed mod internettet.",
+		"Mit eget SOC, self-hosted på Wazuh (open source SIEM/XDR). Det overvåger tre maskiner – en Linux-server og to Windows-endpoints – fanger mistænkelig adfærd med Sysmon og scanner for sårbar software. Det hele ligger bag et privat Tailscale-netværk, så der er 0 offentligt exposed SOC-porte.",
 	stack: [
 		"wazuh 4.14",
 		"docker",
-		"sysmon",
+		"sysmon 15.22",
 		"tailscale",
-		"wireguard",
 		"ubuntu 24.04",
 		"ufw",
 		"opensearch ism",
+		"python",
+		"ed25519",
+		"cloudflare waf",
+		"vercel blob",
 	],
 };
 
-export const beforeAfter: BeforeAfter[] = [
-	{ label: "sårbarheder", before: 3408, after: null },
-	{ label: "critical-sårbarheder", before: 125, after: null, tone: "alert" },
+export const security: Card[] = [
+	{
+		title: "zero public exposure",
+		body: "Alle Wazuh-porte er bundet til Tailscale-IP'en eller localhost. Dashboard (`443`), agent-porte (`1514`/`1515`) og Wazuh API (`55000`) ligger på Tailscale. Indexeren (`9200`) ligger på `127.0.0.1` og kan kun nås fra serveren selv. Den eneste offentlige port er Tailscales WireGuard-port (`41641/udp`), som kun svarer godkendte enheder.",
+	},
+	{
+		title: "docker omgår ufw",
+		body: "Docker skriver sine egne iptables-regler, så en publiceret port ryger uden om UFW. Det opdagede jeg, da dashboardet kortvarigt kunne nås på den offentlige IP. Nu er alle porte bundet eksplicit, og jeg stoler ikke på firewallen alene.",
+		status: "fundet og rettet",
+	},
+	{
+		title: "ssh kun via tailscale",
+		body: "Kun nøgle-login, ingen root-login og én nøgle pr. enhed. sshd lytter teknisk på alle interfaces, men UFW kører `default deny (incoming)` og tillader kun trafik på `tailscale0`. Så SSH kan kun nås via Tailscale.",
+	},
+	{
+		title: "hardening af wazuh",
+		body: "Default passwords for Wazuhs interne brugere er skiftet. Agenternes version er låst med `apt-mark hold`, så en agent aldrig bliver nyere end manageren.",
+	},
+	{
+		title: "central sysmon-config",
+		body: "Sysmon `v15.22` med SwiftOnSecurity-config. Indsamlingen af Sysmon-loggen styres centralt fra manageren via en delt `agent.conf`, så nye Windows-agenter får den automatisk.",
+	},
+	{
+		title: "data-retention",
+		body: "En OpenSearch ISM-policy sletter alerts og arkiver automatisk efter 90 dage.",
+	},
 ];
+
+export const ops: string[] = [
+	"indexerens Java-heap hævet fra 1 GB til 4 GB",
+	"`number_of_replicas: 0` – replicas kan aldrig placeres på en single-node",
+	"dashboardets opstartstjek slået fra for hurtigere indlæsning",
+];
+
+export const live = {
+	tacticsNote:
+		"Command and Control er lige nu domineret af en kendt false positive (PowerShells policy-test), som er under tuning." as
+			| string
+			| null,
+	footer:
+		"Aggregerede tal, forsinket mindst 1 time. Signeret med Ed25519 på SOC-serveren og verificeret her før visning. Hjemmesiden har ingen forbindelse ind til SOC'et.",
+};
+
+export const vulnerabilities = {
+	baseline:
+		"Baseline 1. december 2026 før patching (soc-01 og desktop): 3.408 fund i alt, heraf 678 uden score.",
+	comparisons: [
+		{ label: "critical", before: 125, after: 68, tone: "alert" },
+		{ label: "fund med score", before: 2730, after: 1530 },
+	] satisfies Comparison[],
+	caveat:
+		"„Efter“-tallet inkluderer laptoppen, som ikke var med i baseline, og desktop er ikke patchet endnu. Det reelle fald er derfor større.",
+	bySeverity: [
+		{ severity: "critical", before: 125, after: 68 },
+		{ severity: "high", before: 1087, after: 616 },
+		{ severity: "medium", before: 1476, after: 807 },
+		{ severity: "low", before: 42, after: 39 },
+		{ severity: "uden score", before: 678, after: null },
+	] satisfies SeverityRow[],
+	writeup: {
+		title: "3.408 fund – men ikke 3.408 problemer",
+		paragraphs: [
+			"Min første baseline gav 3.408 fund på soc-01 og desktop, heraf 125 critical. Det lyder voldsomt. Men tallet alene siger ikke ret meget om, hvor meget arbejde der faktisk ligger.",
+			"Jeg grupperede fundene pr. pakke i stedet for pr. CVE, og så blev det tydeligt: 97 % af serverens fund kom fra to kernepakker. Den gamle kerne lå tilbage efter en opdatering og gav præcis de samme fund som den nye. Jeg fjernede den ubrugte kerne.",
+			"På desktop kom størstedelen af fundene fra en gammel Python 3.10-installation, og nogle af critical-fundene kom fra forældede ASP.NET Core-runtimes. Desktop er ikke patchet endnu.",
+			"Kernen, serveren kører nu (`6.8.0-151`), er den nyeste, der findes – men Wazuh flagger stadig mange kernefund på den. Wazuh er kendt for at være støjende på Ubuntu-kerner. Jeg forventer, at mange af dem er markeret „not affected“ eller „deferred“ af Ubuntu eller gælder drivere, en VPS ikke bruger. Det har jeg ikke tjekket endnu. Triagen mod Ubuntus CVE-tracker er planlagt.",
+		],
+	} satisfies Writeup,
+};
 
 export const stats: Stat[] = [
 	{ label: "overvågede maskiner", value: 3, detail: "1 linux · 2 windows" },
 	{ label: "verificerede detections", value: 1, detail: "mitre att&ck" },
-	{ label: "false positives analyseret", value: 1 },
-	{ label: "exposed SOC-porte", value: 0, tone: "ok" },
+	{ label: "false positives analyseret", value: 2 },
+	{ label: "offentligt exposed SOC-porte", value: 0, tone: "ok" },
 ];
 
 export const detections: Detection[] = [
 	{
-		test: "Persistence via `reg add` i `HKCU\\...\\CurrentVersion\\Run`",
+		test: "`reg add` i `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` på laptoppen",
 		technique: { id: "T1547.001", name: "Registry Run Keys" },
 		rule: 92302,
 		level: 6,
-		result: "detected < 1 min",
-		tone: "ok",
+		result: "opdaget på under 1 min",
+		status: "verificeret",
 	},
 ];
 
-export const security: SecurityItem[] = [
-	{
-		title: "zero public exposure",
-		body: "Alle Wazuh-porte er bundet til Tailscale-IP'en. UFW kører default deny og tillader kun trafik på `tailscale0`.",
-	},
-	{
-		title: "docker omgår ufw",
-		body: "Docker skriver sine egne iptables-regler, så publicerede porte springer UFW over. Portene bindes derfor eksplicit i stedet for at stole på firewallen – en fejl jeg selv opdagede og rettede under opsætningen.",
-		note: "found & fixed",
-	},
-	{
-		title: "key-only ssh",
-		body: "Ingen passwords, intet root-login og én nøgle pr. enhed.",
-	},
-	{
-		title: "ingen default passwords",
-		body: "Alle Wazuhs default passwords er skiftet ud.",
-	},
-	{
-		title: "krypteret agent-trafik",
-		body: "Agent-trafikken er AES-krypteret, og kun registrerede agenter accepteres.",
-	},
-	{
-		title: "data-retention",
-		body: "En OpenSearch ISM-policy sletter automatisk alerts efter 90 dage.",
-	},
-];
+export const detectionNote =
+	"Jeg lavede en kontrolleret test af persistence via registry run keys. Med `reg add` lagde jeg en værdi i Run-nøglen – samme trick, som malware bruger for at starte ved login. Sysmon fangede ændringen, og Wazuh lavede en alert på regel `92302` på under et minut.";
 
-export const writeups: Writeup[] = [
-	{
-		title: "3.408 sårbarheder – men ikke 3.408 problemer",
-		paragraphs: [
-			"Den første sårbarhedsscanning gav 3.408 fund, heraf 125 critical. Tallet ser voldsomt ud, men i sig selv siger det meget lidt om, hvor meget arbejde der reelt ligger.",
-			"97 % af serverens fund kom fra to Linux-kernepakker. Den gamle kerne lå tilbage efter en opdatering og gav identiske fund med den nye. Gruppering efter kilde i stedet for efter CVE viste, hvilke få handlinger der fjernede flest.",
-			"De resterende kernefund er triageret. Mange er markeret “not affected” eller “deferred” af Ubuntu eller kræver lokal adgang for at kunne udnyttes. De er accepteret og dokumenteret som risiko i stedet for at blive jagtet én for én.",
-		],
-	},
-	{
-		title: "første detection",
-		paragraphs: [
-			"En kontrolleret test af persistence via registry run keys (`T1547.001`): en værdi blev tilføjet under `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` med `reg add` – samme metode som malware bruger til at starte ved login.",
-			"Sysmon fangede `reg.exe`'s ændring af nøglen, og Wazuh alarmerede med regel `92302` inden for et minut.",
-		],
-	},
-	{
+export const tuning = {
+	title: "niveau 15 uden risiko",
+	rule: "92213",
+	ruleName: "Executable file dropped in folder commonly used by malware",
+	status: "under undersøgelse" as Status,
+	facts: [
+		{ label: "niveau", value: "15" },
+		{ label: "mitre", value: "T1105" },
+		{ label: "alerts på under et døgn", value: "866" },
+		{ label: "powershell-starter pr. minut", value: "2" },
+	] satisfies Fact[],
+	sections: [
+		{
+			title: "sådan fandt jeg den",
+			paragraphs: [
+				"Jeg eksporterede alle alerts på niveau 12 og derover og grupperede dem efter regel. Én regel stak helt af: `92213` fyrede 866 gange på under et døgn. Da jeg kiggede på tidsmønsteret, kom de i et fast tempo – to i minuttet.",
+				"Det var også grunden til, at Command and Control var den største MITRE-taktik i min live-statistik.",
+			],
+		},
+		{
+			title: "hvad filen faktisk er",
+			paragraphs: [
+				"Næsten alle alerts var filer med navnet `__PSScriptPolicyTest_*.ps1` i `%TEMP%`. Den fil laver PowerShell selv, hver gang den starter, for at teste execution policy – og sletter den igen med det samme. Og en 32-bit PowerShell startede to gange i minuttet.",
+			],
+		},
+		{
+			title: "hvorfor ikke bare slå reglen fra",
+			paragraphs: [
+				"Fordi reglen ikke er forkert. En script-fil, der dukker op i `%TEMP%`, er præcis den slags, jeg gerne vil se, hvis noget henter en payload ned. Slår jeg reglen fra, er jeg blind for det.",
+				"Planen er en smal undtagelse for præcis den proces og det filnavn – ikke mere. Men jeg har ikke fundet forælderprocessen endnu, så det er stadig under undersøgelse.",
+			],
+		},
+	] satisfies Writeup[],
+	lesson:
+		"En høj severity er ikke det samme som en høj risiko. Regler skal tunes til miljøet – men smalt og begrundet.",
+	secondary: {
 		title: "når sikkerhedsværktøjet ligner en angriber",
 		paragraphs: [
-			"Efter en agent-genstart udløste Wazuhs egen konfigurationsscanning (SCA) Sysmon-alerts som “Discovery activity executed” og “SecEdit.exe launched by powershell.exe”.",
-			"Detection-regler kan ikke se forskel på en angribers rekognoscering og dit eget værktøj. Alerts'ne var korrekte efter reglens logik og alligevel ikke en hændelse – og netop derfor skal regler tunes til miljøet og ikke bare slås til.",
+			"Efter en genstart af agenten fik jeg Sysmon-alerts som „Discovery activity executed“ (`92031`) og „SecEdit.exe launched by powershell.exe“ (`92066`). Det var Wazuhs egen konfigurationsscanning (SCA), der kørte – agenten bruger 32-bit PowerShell og SecEdit.",
+			"Reglerne kan ikke se forskel på en angribers rekognoscering og mit eget værktøj. Det er netop derfor, de skal tunes.",
 		],
+	} satisfies Writeup,
+};
+
+export const pipeline = {
+	intro:
+		"Hjemmesiden spørger aldrig SOC'et om noget. SOC'et pusher selv data ud – udgående og signeret, én gang i timen. Der er ingen indgående forbindelse til serveren, og jeg har ikke åbnet nogen port til det.",
+	steps: [
+		{
+			name: "soc-01",
+			role: "exporter",
+			detail:
+				"Python-script, der kører som en systembruger uden login-shell. Startes af en systemd-timer hver time med op til 5 min tilfældig forsinkelse.",
+		},
+		{
+			name: "cloudflare waf",
+			role: "foran sitet",
+			detail:
+				"`/api/soc-stats` tager kun imod serverens IPv4 og IPv6 (/64). Alle andre får 403, før de når API-routen.",
+		},
+		{
+			name: "api-route",
+			role: "next.js på vercel",
+			detail:
+				"`application/json` op til 8 KB → signatur → allowlist-skema → replay-tjek.",
+		},
+		{
+			name: "vercel blob",
+			role: "privat lager",
+			detail: "Én envelope: payload og signatur.",
+		},
+		{
+			name: "/soc",
+			role: "denne side",
+			detail:
+				"Verificerer signaturen igen ved hver læsning. Er dataene over 3 timer gamle, står der „data forsinket“.",
+		},
+	],
+	links: [
+		"push · udgående · signeret",
+		"https post",
+		"gem",
+		"læs + verificér igen",
+	],
+	noReturn: "ingen forbindelse den anden vej",
+	caption:
+		"Data går kun én vej: fra soc-01 til siden. Der er ingen forbindelse den anden vej.",
+	exposure: {
+		value: "1.3",
+		max: "10",
+		verdict: "OK",
+		label: "exposure-score",
+		note: "Målt med `systemd-analyze security` på exporter-servicen. De fleste standardservices ligger på 9–10.",
+	},
+	layers: [
+		"Read-only OpenSearch-bruger med kun `read` på tre indeks-mønstre: alerts, monitoring og sårbarheder.",
+		"TLS til indexeren verificeres mod Wazuhs egen CA. Verificeringen er ikke slået fra.",
+		"Payloaden signeres med Ed25519. Den private nøgle ligger kun på serveren og kan kun læses af service-brugeren.",
+		"systemd-hardening: `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`, `PrivateDevices`, kernel-beskyttelser, `SystemCallFilter=@system-service`, tomt capability-sæt og begrænsede address families.",
+		"Cloudflare WAF: kun serverens IPv4 og IPv6 (/64). Alle andre får 403.",
+		"API-routen tager kun imod `application/json` op til 8 KB.",
+		"Signaturen verificeres, og payloaden valideres mod et strengt allowlist-skema: præcise felter, kun heltal inden for grænser og MITRE-taktikker fra en fast liste.",
+		"Replay-beskyttelse: data skal være nyere end det, der er gemt, og højst 2 timer gamle.",
+		"Signaturen verificeres igen, hver gang siden læser dataene. Selv med adgang til lageret kan ingen plante falske tal.",
+	],
+	tested:
+		"En forfalsket signatur, data uden for skemaet og en gentaget push bliver alle afvist (401/409). WAF-reglen er testet fra en fremmed maskine (403) og fra serveren (push accepteret).",
+	minimization: {
+		intro:
+			"Kun aggregerede tal forlader serveren, og tidsvinduet slutter 1 time før kørslen. Det er bevidst.",
+		included: [
+			"aktive agenter",
+			"alerts 24 t og 7 d fordelt på lav/mellem/høj",
+			"antal pr. MITRE-taktik over 7 d",
+			"sårbarheder pr. severity",
+		],
+		omitted: [
+			"sårbarheder pr. maskine",
+			"regel-ID'er for aktuelle alerts",
+			"enkelte events",
+			"hostnavne og IP'er",
+		],
+		why: "Det er data, en angriber kunne bruge til rekognoscering – eller til at se, om et igangværende angreb bliver opdaget.",
+	},
+	fixes: [
+		"Cloudflare blokerede Pythons standard-user-agent. Eksporten bruger nu sin egen user-agent.",
+		"Apex-domænet redirecter til `www`, og Python følger ikke redirects for POST. Eksporten sender derfor direkte til den endelige adresse.",
+	],
+};
+
+export const fixes: Fix[] = [
+	{
+		problem:
+			"Wazuh-dashboardet var kortvarigt tilgængeligt på den offentlige IP",
+		found: "Test af begge IP'er",
+		fix: "Én Docker-port var ikke bundet til Tailscale, fordi Docker omgår UFW. Alle porte er nu bundet eksplicit, og stakken er udrullet igen.",
+	},
+	{
+		problem: "Windows-agenten blev ikke installeret",
+		found: "Servicen fandtes ikke efter installationen",
+		fix: "`msiexec /q` fejler lydløst uden administratorrettigheder og kører asynkront. Installationen køres nu som administrator og venter, til den er færdig.",
+	},
+	{
+		problem: "Sysmon-loggen blev læst to gange",
+		found: "Advarsel om dubletter i agentloggen",
+		fix: "Konfigurationen fandtes både lokalt og centralt. Den lokale er fjernet.",
+	},
+	{
+		problem: "Langsomt dashboard",
+		found: "`tailscale ping` viste, at trafikken gik via relay (DERP)",
+		fix: "WireGuard-porten er åbnet for direkte forbindelser. På restriktive netværk falder Tailscale tilbage til relay.",
+	},
+	{
+		problem: "Gammel kerne gav dobbelte sårbarhedsfund",
+		found: "Gruppering af fund pr. pakke",
+		fix: "Den ubrugte kerne er fjernet.",
+	},
+	{
+		problem: "WAF-reglen blokerede min egen server",
+		found: "Cloudflares firewall-log viste blokering fra serverens IPv6",
+		fix: "Serverens IPv6-subnet er tilføjet til reglen ved siden af IPv4.",
+	},
+];
+
+export const limitations: Card[] = [
+	{
+		title: "én server uden backup",
+		body: "Hele SOC'et kører på `soc-01`, og der er ingen backup endnu. Konfiguration i git, så jeg kan genopbygge, er planlagt.",
+		status: "planlagt",
+	},
+	{
+		title: "tailscale-kontoen er en central nøgle",
+		body: "Al adgang til SOC'et går gennem Tailscale. Derfor er kontoen en central nøgle. 2FA er planlagt.",
+		status: "planlagt",
+	},
+	{
+		title: "kernefund er ikke triageret",
+		body: "Der er stadig mange kernefund på serveren, som jeg ikke har gennemgået mod Ubuntus CVE-tracker endnu.",
+		status: "planlagt",
+	},
+	{
+		title: "selvsigneret certifikat",
+		body: "Dashboardet bruger et selvsigneret certifikat. Det kan kun nås via Tailscale, så det accepterer jeg.",
+		status: "accepteret",
 	},
 ];
 
 export const roadmap: RoadmapItem[] = [
 	{
-		title: "atomic red team-tests af flere att&ck-teknikker",
+		title: "find forælderprocessen og lav en smal undtagelse for regel `92213`",
 		status: "planlagt",
 	},
-	{ title: "tuning af false positives", status: "planlagt" },
-	{ title: "crowdsec", status: "planlagt" },
-	{ title: "honeypot", status: "på pause" },
+	{ title: "triage af resterende kernefund", status: "planlagt" },
+	{
+		title: "patching af desktop og en ny sårbarheds-baseline",
+		status: "planlagt",
+	},
+	{
+		title: "rotation af credentials for Wazuh API-brugeren",
+		status: "planlagt",
+	},
+	{
+		title: "2FA på Tailscale-kontoen og konfiguration i git til genopbygning",
+		status: "planlagt",
+	},
+	{
+		title: "Atomic Red Team: systematiske tests af flere ATT&CK-teknikker",
+		status: "planlagt",
+	},
+	{ title: "CrowdSec", status: "planlagt" },
+	{
+		title: "honeypot – serveren er købt, men ikke koblet på",
+		status: "på pause",
+	},
 ];

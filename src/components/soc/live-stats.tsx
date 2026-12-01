@@ -1,4 +1,6 @@
+import { live } from "@/lib/soc";
 import type { Levels, SocStats } from "@/lib/soc-stats";
+import { RichText } from "./rich-text";
 
 const format = new Intl.NumberFormat("da-DK");
 
@@ -43,13 +45,7 @@ function Dot({ className }: { className: string }) {
 }
 
 function Note() {
-	return (
-		<p className="mt-4 text-xs text-neutral-600">
-			Aggregerede tal, forsinket mindst 1 time. Signeret med Ed25519 på
-			SOC-serveren og verificeret her før visning. Hjemmesiden har ingen
-			forbindelse ind til SOC'et.
-		</p>
-	);
+	return <p className="mt-4 text-xs text-neutral-500">{live.footer}</p>;
 }
 
 export function LiveStats({
@@ -195,6 +191,17 @@ export function LiveStats({
 								</li>
 							))}
 						</ul>
+					)}
+					{live.tacticsNote && (
+						<p className="mt-4 text-xs text-neutral-500">
+							<RichText text={live.tacticsNote} />{" "}
+							<a
+								href="#tuning"
+								className="text-neutral-400 underline decoration-neutral-700 underline-offset-2 transition-colors duration-200 hover:text-white"
+							>
+								se tuning-casen
+							</a>
+						</p>
 					)}
 				</div>
 

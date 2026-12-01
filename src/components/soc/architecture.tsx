@@ -21,11 +21,13 @@ export function Architecture() {
 				<title id="arch-title">home-soc arkitektur</title>
 				<desc id="arch-desc">
 					Et privat Tailscale-netværk indeholder serveren soc-01, der kører
-					Wazuh manager, indexer og dashboard, samt to Windows-endpoints,
-					desktop og laptop, der hver kører Wazuh-agent og Sysmon. Begge
-					endpoints sender krypterede events til manageren, og laptoppen tilgår
-					dashboardet som admin. En forbindelse fra internettet til serveren er
-					blokeret: ingen SOC-porte er exposed.
+					Wazuh manager, indexer og dashboard og selv har en Wazuh-agent.
+					Indexeren kan kun nås fra serveren selv. Netværket indeholder også to
+					Windows-endpoints, desktop og laptop, der hver kører Wazuh-agent og
+					Sysmon. Begge endpoints sender events til manageren over Tailscale, og
+					laptoppen tilgår dashboardet som admin. En forbindelse fra internettet
+					til serveren er blokeret: ingen SOC-porte er exposed. Den eneste
+					offentlige port er Tailscales WireGuard-port.
 				</desc>
 				<defs>
 					<marker
@@ -65,8 +67,11 @@ export function Architecture() {
 					strokeDasharray="3 4"
 					className="stroke-red-400/60"
 				/>
-				<text x="216" y="74" className="fill-red-400 text-[11px]">
+				<text x="216" y="64" className="fill-red-400 text-[11px]">
 					ingen exposed SOC-porte
+				</text>
+				<text x="216" y="80" className="fill-neutral-500 text-[11px]">
+					kun wireguard · 41641/udp
 				</text>
 
 				<rect
@@ -152,7 +157,15 @@ export function Architecture() {
 				</g>
 				<text
 					x="200"
-					y="266"
+					y="254"
+					textAnchor="middle"
+					className="fill-neutral-500 text-[11px]"
+				>
+					indexer kun på localhost · egen wazuh-agent
+				</text>
+				<text
+					x="200"
+					y="272"
 					textAnchor="middle"
 					className="fill-neutral-500 text-[11px]"
 				>
@@ -174,7 +187,7 @@ export function Architecture() {
 					textAnchor="middle"
 					className="fill-neutral-400 text-[11px]"
 				>
-					events · encrypted
+					events · wireguard
 				</text>
 				<text x="326" y="334" className="fill-neutral-400 text-[11px]">
 					admin
@@ -214,8 +227,8 @@ export function Architecture() {
 				))}
 			</svg>
 			<figcaption className="mt-4 text-sm text-neutral-500">
-				Alt kører inde i tailnettet. Endpoints sender krypterede events til
-				manageren, og dashboardet tilgås kun via Tailscale.
+				Alt kører inde i tailnettet. Endpoints sender events til manageren, og
+				dashboardet tilgås kun via Tailscale.
 			</figcaption>
 		</figure>
 	);
