@@ -1,5 +1,6 @@
 import {
 	ArrowLeft,
+	Check,
 	Inbox,
 	type LucideIcon,
 	Radar,
@@ -10,7 +11,10 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { cardClass, labelClass, linkClass } from "@/components/ui/styles";
 import { pad2 } from "@/lib/format";
-import { minute, soc } from "@/lib/soc";
+import { live, minute, soc } from "@/lib/soc";
+import { type LiveView, platformSummary } from "@/lib/soc-live";
+import { LiveAgo } from "./live-ago";
+import { LiveTag } from "./live-tag";
 import { RichText } from "./rich-text";
 
 const icons: Record<(typeof minute.steps)[number]["id"], LucideIcon> = {
@@ -20,7 +24,54 @@ const icons: Record<(typeof minute.steps)[number]["id"], LucideIcon> = {
 	improve: Wrench,
 };
 
-export function SocIntro() {
+function HeroLive({ view }: { view: LiveView }) {
+	const { agents } = view;
+	const platforms = platformSummary(agents.platforms, live.platforms);
+
+	return (
+		<div
+			className={`mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 ${cardClass} px-4 py-3 text-sm`}
+		>
+			<LiveTag stale={view.stale} />
+			<span className="text-neutral-200">
+				<span className="font-mono text-neutral-100">
+					{agents.active}
+					{agents.total !== null && ` ${live.agentsOf} ${agents.total}`}
+				</span>{" "}
+				{live.agentsOnline}
+			</span>
+			{agents.versions !== null && (
+				<span
+					className={`inline-flex items-center gap-1.5 ${
+						agents.versions === 1 ? "text-neutral-300" : "text-amber-400"
+					}`}
+				>
+					{agents.versions === 1 ? (
+						<Check
+							aria-hidden="true"
+							className="size-3.5 text-emerald-400"
+							strokeWidth={2.5}
+						/>
+					) : null}
+					{agents.versions === 1 ? live.versionsSame : live.versionsDiffer}
+				</span>
+			)}
+			{platforms && (
+				<span className="text-muted font-mono text-xs">{platforms}</span>
+			)}
+			{view.stale && <Badge tone="warn">{live.stale}</Badge>}
+			<span className="text-muted ml-auto text-xs">
+				{live.updated}{" "}
+				<LiveAgo
+					iso={view.generatedAt}
+					className="font-mono text-neutral-400"
+				/>
+			</span>
+		</div>
+	);
+}
+
+export function SocIntro({ view }: { view: LiveView | null }) {
 	return (
 		<section
 			data-section="overview"
@@ -44,6 +95,7 @@ export function SocIntro() {
 			<p className="mt-5 text-neutral-400">
 				<RichText text={soc.lede} />
 			</p>
+			{view && <HeroLive view={view} />}
 			<ul aria-label="Stack" className="mt-6 flex flex-wrap gap-2">
 				{soc.stack.map((item) => (
 					<li key={item}>

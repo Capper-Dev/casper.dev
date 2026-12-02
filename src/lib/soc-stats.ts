@@ -1,5 +1,6 @@
 import { createPublicKey, type KeyObject, verify } from "node:crypto";
 import { get, put } from "@vercel/blob";
+import { parseStatsV2, type SocStatsV2 } from "./soc-stats-v2";
 
 export const TACTICS = [
 	"Reconnaissance",
@@ -34,12 +35,15 @@ export type SocStats = {
 	};
 };
 export type Envelope = { payload: string; sig: string };
+export type AnyStats = SocStats | SocStatsV2;
+export type LiveStats = { stats: AnyStats; stale: boolean };
 
 const MAX_COUNT = 10_000_000;
 const MAX_AGENTS = 100;
-const STALE_MS = 3 * 60 * 60 * 1000;
+const STALE_MS = { 1: 3 * 60 * 60 * 1000, 2: 60 * 60 * 1000 } as const;
 const BLOB_PATH = "soc-stats.json";
-const MAX_BLOB_BYTES = 16_384;
+const MAX_PAYLOAD_BYTES = 16_384;
+const MAX_BLOB_BYTES = 32_768;
 
 let cachedKey: KeyObject | null | undefined;
 
@@ -130,14 +134,15 @@ function parseStats(x: unknown): SocStats | null {
 
 export function openEnvelope(
 	x: unknown,
-): { stats: SocStats; envelope: Envelope } | null {
+): { stats: AnyStats; envelope: Envelope } | null {
 	const key = publicKey();
 	if (!key || !isObj(x) || !hasExactly(x, ["payload", "sig"])) return null;
 	if (typeof x.payload !== "string" || typeof x.sig !== "string") return null;
 
 	const data = Buffer.from(x.payload, "base64");
 	const sig = Buffer.from(x.sig, "base64");
-	if (data.length === 0 || data.length > 4096 || sig.length !== 64) return null;
+	if (data.length === 0 || data.length > MAX_PAYLOAD_BYTES || sig.length !== 64)
+		return null;
 	if (!verify(null, data, key, sig)) return null;
 
 	let parsed: unknown;
@@ -147,14 +152,12 @@ export function openEnvelope(
 		return null;
 	}
 
-	const stats = parseStats(parsed);
+	const stats =
+		isObj(parsed) && parsed.v === 2 ? parseStatsV2(parsed) : parseStats(parsed);
 	return stats ? { stats, envelope: { payload: x.payload, sig: x.sig } } : null;
 }
 
-export async function readStats(): Promise<{
-	stats: SocStats;
-	stale: boolean;
-} | null> {
+export async function readStats(): Promise<LiveStats | null> {
 	try {
 		const result = await get(BLOB_PATH, { access: "private", useCache: false });
 		if (result?.statusCode !== 200) return null;
@@ -167,7 +170,9 @@ export async function readStats(): Promise<{
 		if (!opened) return null;
 		return {
 			stats: opened.stats,
-			stale: Date.now() - Date.parse(opened.stats.generated_at) > STALE_MS,
+			stale:
+				Date.now() - Date.parse(opened.stats.generated_at) >
+				STALE_MS[opened.stats.v],
 		};
 	} catch {
 		return null;

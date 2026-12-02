@@ -1,12 +1,36 @@
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { StatTile } from "@/components/ui/stat-tile";
 import { cardClass, labelClass } from "@/components/ui/styles";
+import { formatNumber } from "@/lib/format";
 import { pipeline } from "@/lib/soc";
+import type { LiveView } from "@/lib/soc-live";
+import { LiveTag } from "./live-tag";
 import { RichText } from "./rich-text";
 import { StatusBadge } from "./status-badge";
+import { Hint } from "./term";
 
-export function PipelineDetails() {
-	const { exposure, minimization } = pipeline;
+export function PipelineDetails({ view }: { view: LiveView | null }) {
+	const { exposure, minimization, live: liveText } = pipeline;
+	const hardening = view?.hardening ?? null;
+	const tiles = view && [
+		{
+			label: liveText.uptime,
+			value:
+				view.pipeline.uptime !== null
+					? `${view.pipeline.uptime.toLocaleString("da-DK")}%`
+					: liveText.uptimeEmpty,
+		},
+		{
+			label: liveText.pushesToday,
+			value:
+				view.pipeline.pushesToday !== null
+					? formatNumber(view.pipeline.pushesToday)
+					: "—",
+		},
+		{ label: liveText.interval, value: liveText.intervals[view.version] },
+	];
+
 	return (
 		<>
 			<div
@@ -14,20 +38,51 @@ export function PipelineDetails() {
 			>
 				<p className="font-mono tabular-nums">
 					<span className="text-5xl font-semibold tracking-tight text-emerald-400">
-						{exposure.value}
+						{hardening !== null ? hardening.toFixed(1) : exposure.value}
 					</span>
 					<span className="text-muted text-xl">/{exposure.max}</span>
 				</p>
 				<div className="min-w-0 flex-1 basis-56 pb-1">
-					<p className="flex items-center gap-2 text-sm text-neutral-200">
+					<p className="flex flex-wrap items-center gap-2 text-sm text-neutral-200">
 						{exposure.label}
-						<Badge tone="ok">{exposure.verdict}</Badge>
+						{hardening !== null && view ? (
+							<LiveTag stale={view.stale} />
+						) : (
+							<Badge tone="ok">{exposure.verdict}</Badge>
+						)}
 					</p>
 					<p className="text-muted mt-1 text-xs">
-						<RichText text={exposure.note} />
+						<RichText text={exposure.note} />{" "}
+						{hardening !== null
+							? liveText.hardeningLive
+							: liveText.hardeningStatic}
 					</p>
 				</div>
 			</div>
+
+			{tiles && view && (
+				<>
+					<h3
+						className={`${labelClass} mt-6 mb-3 flex items-center justify-between gap-2`}
+					>
+						<span className="flex items-center gap-1">
+							{liveText.title}
+							<Hint title={liveText.hint.title} body={liveText.hint.body} />
+						</span>
+						<LiveTag stale={view.stale} />
+					</h3>
+					<dl className="grid grid-cols-3 gap-3">
+						{tiles.map((tile) => (
+							<StatTile
+								key={tile.label}
+								value={tile.value}
+								label={tile.label}
+								size="md"
+							/>
+						))}
+					</dl>
+				</>
+			)}
 
 			<h3 className={`${labelClass} mt-10 mb-4`}>sikkerhedslag</h3>
 			<ul className="space-y-2.5 text-sm text-neutral-400">

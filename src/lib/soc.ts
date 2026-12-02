@@ -46,7 +46,7 @@ export type Comparison = {
 
 type Stat = {
 	label: string;
-	value: number;
+	value: number | string;
 	detail?: string;
 	tone?: Tone;
 };
@@ -100,7 +100,7 @@ export const soc = {
 	summary: plainText(lede),
 	lede,
 	stack: [
-		"wazuh 4.14",
+		"wazuh 4.14.11",
 		"docker",
 		"sysmon 15.22",
 		"tailscale",
@@ -135,7 +135,7 @@ export const sections = {
 	live: {
 		title: "live fra mit SOC",
 		explain: {
-			what: "Rigtige tal fra mit SOC, opdateret én gang i timen.",
+			what: "Rigtige tal fra mit SOC, som serveren selv sender hertil med faste intervaller.",
 			why: "Det er nemt at skrive om et SOC. Her kan man se, at det faktisk kører.",
 			how: "Kun samlede tal, forsinket mindst en time og [[signature|signeret]] på serveren. Info-ikonerne forklarer, hvad tallene betyder.",
 		},
@@ -169,7 +169,7 @@ export const sections = {
 		explain: {
 			what: "Sådan kommer tallene i live-sektionen fra SOC'et til den her side.",
 			why: "Kunne hjemmesiden forbinde til SOC'et, ville den være en vej ind.",
-			how: "Hjemmesiden spørger aldrig SOC'et om noget. SOC'et laver [[push]] af signerede tal, udgående og én gang i timen. Der er ingen indgående forbindelse til serveren, og jeg har ikke åbnet nogen port til det.",
+			how: "Hjemmesiden spørger aldrig SOC'et om noget. SOC'et laver [[push]] af signerede tal, udgående og med faste intervaller. Der er ingen indgående forbindelse til serveren, og jeg har ikke åbnet nogen port til det.",
 		},
 	},
 	ai: {
@@ -250,7 +250,7 @@ export const security: Card[] = [
 	},
 	{
 		title: "hardening af wazuh",
-		body: "Default passwords for Wazuhs interne brugere er skiftet. Agenternes version er låst med `apt-mark hold`, så en agent aldrig bliver nyere end manageren.",
+		body: "Default passwords for Wazuhs interne brugere er skiftet. Hele stakken og alle agenter kører `4.14.11`. Linux-agenten er låst med `apt-mark hold`, og Windows-agenter installeres altid med den versionsspecifikke MSI, der matcher managerens version. Så bliver en agent aldrig nyere end manageren.",
 	},
 	{
 		title: "central sysmon-config",
@@ -340,22 +340,59 @@ export const live = {
 	tacticsLink: { href: "#lateral-movement", label: "se triage-casen" },
 	footer:
 		"Aggregerede tal, forsinket mindst 1 time. Signeret med Ed25519 på SOC-serveren og verificeret her før visning. Hjemmesiden har ingen forbindelse ind til SOC'et.",
+	liveTag: "live",
+	updated: "opdateret",
+	unavailable: "Live-data ikke tilgængelig",
+	stale: "data forsinket",
+	weekLabel: "uge over uge",
+	hourlyRange: { start: "−25 t", end: "−1 t" },
+	techniques: "forskellige MITRE-teknikker set",
+	noTactics: "ingen taktikker observeret",
+	periods: { h24: "24 t", d7: "7 d" },
+	levels: { low: "lav", medium: "mellem", high: "høj" },
+	platforms: {
+		windows: "windows",
+		linux: "linux",
+		macos: "macos",
+		other: "andet",
+	},
+	agentsOf: "af",
+	agentsOnline: "agenter online",
+	versionsSame: "wazuh-versioner ens",
+	versionsDiffer: "wazuh-versioner forskellige",
+	categories: [
+		{ key: "auth_failed", label: "fejlede logins" },
+		{ key: "fim", label: "FIM-ændringer" },
+		{ key: "sysmon", label: "Sysmon-alerts" },
+	] as const,
 	hints: {
 		agents: {
-			title: "aktive agenter",
-			body: "Wazuh-agenter, der er forbundet og sender data. Jeg overvåger 3 maskiner i alt.",
+			title: "agenter",
+			body: "Wazuh-agenter, der er forbundet og sender data lige nu, ud af alle registrerede. Jeg overvåger 3 maskiner i alt. Agent-tallet er aktuelt og ikke forsinket.",
 		},
 		alerts: {
 			title: "alerts",
-			body: "Lav er regel-niveau 0–6, mellem er 7–11, og høj er 12 og derover. Tidsvinduet slutter 1 time før eksporten kørte. Det er bevidst, så siden ikke kan bruges til at se i realtid, om et angreb bliver opdaget.",
+			body: "Lav er regel-niveau 3–6, mellem er 7–11, og høj er 12 og derover. Tidsvinduet slutter 1 time før eksporten kørte. Det er bevidst, så siden ikke kan bruges til at se i realtid, om et angreb bliver opdaget.",
+		},
+		hourly: {
+			title: "alerts pr. time · 24 t",
+			body: "Antal alerts i hver af de seneste 24 timer, ældste først. Også her slutter vinduet 1 time før eksporten.",
+		},
+		daily: {
+			title: "alerts pr. dag · 30 d",
+			body: "Hver søjle er én dag. Den røde del er høje alerts (niveau 12+). „Uge over uge“ sammenligner de seneste 7 dage med de 7 dage før.",
 		},
 		tactics: {
 			title: "mitre-taktikker · 7 d",
-			body: "Hvilke faser af et angreb de seneste 7 dages alerts peger på ifølge MITRE ATT&CK. En alert kan være en false positive, så tallet er ikke det samme som antal angreb.",
+			body: "Hvilke faser af et angreb de seneste 7 dages alerts peger på ifølge MITRE ATT&CK, og hvor stor en andel hver fase udgør. En alert kan være en false positive, så tallet er ikke det samme som antal angreb.",
+		},
+		categories: {
+			title: "kategorier · 24 t",
+			body: "Fejlede logins, ændringer fanget af File Integrity Monitoring (FIM) og alerts fra Sysmon de seneste 24 timer, forsinket 1 time.",
 		},
 		vulnerabilities: {
 			title: "sårbarheder",
-			body: "Kendte sårbarheder i installeret software på alle overvågede maskiner, fordelt på severity. Kun samlede tal, aldrig pr. maskine.",
+			body: "Kendte sårbarheder i installeret software på alle overvågede maskiner, fordelt på severity. Kun samlede tal, aldrig pr. maskine. Tallet er aktuelt.",
 		},
 	} satisfies Record<string, Hint>,
 };
@@ -371,7 +408,7 @@ export const vulnerabilities = {
 	baselineNote:
 		"Baseline er målt 1. december 2026 før patching og dækker kun soc-01 og desktop: 3.408 fund i alt, heraf 678 uden score. „Nu“ er live-tal fra alle tre maskiner.",
 	caveat:
-		"Laptoppen var ikke med i baseline, og desktop er ikke patchet endnu. Det reelle fald er derfor større.",
+		"Laptoppen var ikke med i baseline, så „nu“-tallet dækker en maskine mere. Det reelle fald er derfor større.",
 	comparisons: [
 		{ label: "critical", severities: ["critical"], tone: "alert" },
 		{
@@ -379,6 +416,20 @@ export const vulnerabilities = {
 			severities: ["critical", "high", "medium", "low"],
 		},
 	] satisfies Comparison[],
+	split: {
+		title: "kan rettes vs. accepteret risiko",
+		actionable: "kan rettes",
+		noFix: "accepteret risiko",
+		noFixDetail: "ingen rettelse fra leverandøren",
+		bySeverity: "kan rettes pr. severity",
+		trend: "kan rettes pr. dag",
+		hint: {
+			title: "kan rettes vs. accepteret risiko",
+			body: "„Kan rettes“ er fund, hvor leverandøren har udgivet en rettelse, så jeg kan gøre noget ved dem. „Accepteret risiko“ er fund uden rettelse fra leverandøren, fx kernefund, Canonical endnu ikke har rettet. Dem holder jeg øje med og genvurderer, når rettelserne kommer.",
+		},
+	},
+	staticNote: "Statiske tal pr. 2. dec. 2026. Live-tallene står ovenfor.",
+	baselineLabel: "baseline → nu",
 	history: {
 		title: "udvikling pr. dag",
 		empty:
@@ -390,10 +441,124 @@ export const vulnerabilities = {
 		paragraphs: [
 			"Min første baseline gav 3.408 fund på soc-01 og desktop, heraf 125 critical. Det lyder voldsomt. Men tallet alene siger ikke ret meget om, hvor meget arbejde der faktisk ligger.",
 			"Jeg grupperede fundene pr. pakke i stedet for pr. [[cve|CVE]], og så blev det tydeligt: 97 % af serverens fund kom fra to kernepakker. Den gamle kerne lå tilbage efter en opdatering og gav præcis de samme fund som den nye. Jeg fjernede den ubrugte kerne.",
-			"På desktop kom størstedelen af fundene fra en gammel Python 3.10-installation, og nogle af critical-fundene kom fra forældede ASP.NET Core-runtimes. Desktop er ikke patchet endnu.",
-			"Kernen, serveren kører nu (`6.8.0-151`), er den nyeste, der findes – men Wazuh flagger stadig mange kernefund på den. Wazuh er kendt for at være støjende på Ubuntu-kerner. Jeg forventer, at mange af dem er markeret „not affected“ eller „deferred“ af Ubuntu eller gælder drivere, en VPS ikke bruger. Det har jeg ikke tjekket endnu. Triagen mod Ubuntus CVE-tracker er planlagt.",
+			"På desktop kom størstedelen af fundene fra en gammel Python 3.10-installation, og nogle af critical-fundene kom fra forældede ASP.NET Core-runtimes. Desktop er siden patchet – se casen nedenfor.",
+			"Kernen, serveren kører nu (`6.8.0-151`), er den nyeste, der findes – men Wazuh flagger stadig kernefund på den. 768 af serverens 769 fund kommer fra Linux-kernen, og alle har status „Package default status“: Canonical har ikke udgivet en rettelse endnu, så en patch kan ikke fjerne dem. Dem har jeg klassificeret som accepteret risiko.",
 		],
 	} satisfies Step,
+};
+
+export const vulnTimeline = {
+	label: "tidslinje for sårbarheder",
+	linkLabel: "til casen",
+	items: [
+		{
+			when: "1. dec.",
+			status: "3.408 fund",
+			body: "Baseline med 125 critical. To kernepakker gav dobbelte fund, fordi den gamle kerne lå tilbage.",
+		},
+		{
+			when: "1. dec. aften",
+			status: "~1.000+ fund",
+			body: "Den gamle kerne er fjernet, og serveren er patchet.",
+		},
+		{
+			when: "2. dec.",
+			status: "desktop 43 → 8",
+			body: "soc-01 har 0 fund, der kan rettes, og hele stakken kører `4.14.11`.",
+			href: "#vulnerability-management",
+		},
+		{
+			when: "nu",
+			status: "live",
+			body: "Live-tallene og den daglige historik herunder fortsætter tidslinjen.",
+			live: true,
+		},
+	],
+};
+
+export const vulnCase = {
+	id: "vulnerability-management",
+	title: "fra 1.000+ fund til det, der kræver handling",
+	status: "verificeret" as const satisfies Status,
+	resultsLabel: "resultat",
+	results: [
+		{
+			label: "desktop",
+			before: "43",
+			after: "8",
+			note: "alle false positives",
+		},
+		{ label: "soc-01, fund der kan rettes", before: "1", after: "0" },
+		{
+			label: "wazuh-versioner",
+			before: "4.14.6 / 4.14.11",
+			after: "4.14.11",
+			note: "ens overalt",
+		},
+	],
+	stepsLabel: "casen trin for trin",
+	steps: [
+		{
+			title: "problem",
+			paragraphs: [
+				"Min vulnerability-inventory var vokset til over 1.000 fund. Så var den svær at bruge til noget. Målet var at nå ned til kun de fund, der kræver handling.",
+			],
+		},
+		{
+			title: "analyse",
+			paragraphs: [
+				"Jeg trak hele inventory'en ud med OpenSearch-aggregeringer og grupperede den efter agent, pakke, [[severity]] og detektionsbetingelse.",
+				"768 af 769 fund på serveren kom fra én pakke: Linux-kernen. Alle havde status „Package default status“, altså ingen rettelse fra leverandøren. En patch kunne derfor ikke fjerne dem.",
+				"På desktop fandt jeg ud af, hvad der reelt var sårbart, og hvad der var [[false-positive|false positives]].",
+			],
+		},
+		{
+			title: "handling · desktop",
+			paragraphs: [
+				"En glemt global pnpm-installation (26 fund) er fjernet, og pnpm er opdateret. En forældet JDK 21 er opdateret, og en ubrugt Java 8 er fjernet.",
+				"En forældet WinSCP (Terrapin og PuTTY-nøglelæk) er afinstalleret, en overflødig Python-installation er fjernet, og Chrome er opdateret.",
+				"De 8 fund, der er tilbage, er dokumenterede false positives. Steam rapporterer en installer-version, der aldrig ændrer sig, og den matcher CVE'er fra 2015–2021.",
+			],
+		},
+		{
+			title: "handling · soc-01",
+			paragraphs: [
+				"Undervejs fandt jeg et versionsproblem: Windows-agenten kørte `4.14.11`, men manageren kørte `4.14.6`. En agent, der er nyere end manageren, understøtter Wazuh ikke. Docker-stakken var låst til et image-tag, mens agenten var installeret med den nyeste MSI fra Wazuhs side.",
+				"Jeg opgraderede hele stakken fra `4.14.6` til `4.14.11` efter en plan i faser, uden nedetid og uden datatab. Først en fuld backup af konfiguration, certifikater, egne detection-regler og API-konfiguration.",
+				"Mine lokale ændringer – binding kun på VPN og localhost og egne credentials – blev bevaret i stedet for at blive overskrevet af standardfilerne. Jeg sammenlignede konfigurationen med den nye version før udskiftningen og genererede bevidst ikke nye certifikater. Det var unødvendigt og risikabelt.",
+				"Linux-agenten blev opgraderet efter manageren og låst med `apt-mark hold`, så en almindelig systemopdatering ikke kan skabe versionsforskelle igen.",
+			],
+		},
+		{
+			title: "verifikation",
+			paragraphs: [
+				"Efter opgraderingen tjekkede jeg port-bindinger, indexer-shards, alert-flow, agent-forbindelser, og at mine egne tuning-regler var bevaret.",
+				"Inventory'en blev ikke opdateret bagefter. Modul-logs og containerens I/O-statistik viste, at den nye version hentede et fuldt CVE-feed på ca. 1,4 GB. Jeg valgte at vente i stedet for at genstarte, så processen ikke skulle starte forfra.",
+			],
+		},
+		{
+			title: "resultat",
+			paragraphs: [
+				"Desktop gik fra 43 til 8 fund (−81 %), og de 8 er false positives. Serveren har 0 fund, der kan rettes, og hele stakken kører `4.14.11`.",
+				"Et dashboard-filter skjuler fund uden rettelse fra leverandøren, så inventory'en kun viser det, der kræver handling.",
+			],
+		},
+	] satisfies Step[],
+	risk: {
+		title: "accepteret risiko",
+		body: "Kernefundene forsvinder ikke som risiko, bare fordi filteret skjuler dem. Langt de fleste kræver lokal adgang, og serveren kan kun nås via Tailscale med nøglebaseret SSH. Derfor accepterer jeg dem og genvurderer, når Canonical udgiver rettelser.",
+	},
+	skillsLabel: "kompetencer",
+	skills: [
+		"Wazuh (SIEM/XDR)",
+		"vulnerability management og prioritering",
+		"OpenSearch-queries",
+		"Docker Compose-drift",
+		"Linux-administration (Ubuntu, apt, systemd)",
+		"Windows-software-hygiejne",
+		"change management med backup og rollback-plan",
+		"fejlsøgning ud fra logs",
+	],
 };
 
 export const stats: Stat[] = [
@@ -403,6 +568,13 @@ export const stats: Stat[] = [
 	{ label: "custom tuning-regler", value: 4, detail: "100100–100103" },
 	{ label: "reelle fund rettet ved roden", value: 1, detail: "supply-chain" },
 	{ label: "offentligt exposed SOC-porte", value: 0, tone: "ok" },
+	{ label: "wazuh overalt", value: "4.14.11", detail: "0 versionsforskelle" },
+	{
+		label: "fund på desktop",
+		value: "43 → 8",
+		detail: "−81 % · 8 false positives",
+	},
+	{ label: "fund på soc-01, der kan rettes", value: 0, tone: "ok" },
 ];
 
 export const detections: Detection[] = [
@@ -607,7 +779,7 @@ export const pipeline = {
 		{
 			id: "exporter",
 			title: "exporter på soc-01",
-			body: "Et Python-script, der kører som en systembruger uden login-shell. En [[systemd]]-timer starter det hver time med op til 5 min tilfældig forsinkelse. Tallene signeres med [[ed25519|Ed25519]], før de forlader serveren.",
+			body: "Et Python-script, der kører som en systembruger uden login-shell. En [[systemd]]-timer starter det med faste intervaller (det aktuelle interval står under diagrammet). Tallene signeres med [[ed25519|Ed25519]], før de forlader serveren.",
 			marker: [266, 24],
 			box: [16, 24, 250, 56],
 		},
@@ -647,6 +819,20 @@ export const pipeline = {
 			box: [306, 40, 40, 428],
 		},
 	] satisfies Annotation[],
+	live: {
+		title: "pipeline live",
+		hardeningLive: "målt ved hver kørsel · lavere er bedre",
+		hardeningStatic: "målt pr. 2. dec. 2026",
+		uptime: "oppetid · 7 d",
+		uptimeEmpty: "måles",
+		pushesToday: "pushes i dag",
+		interval: "interval",
+		intervals: { 1: "hver time", 2: "hvert 15. min" },
+		hint: {
+			title: "pipeline live",
+			body: "Oppetiden er andelen af forventede pushes (én pr. 15. minut), der faktisk nåede frem de seneste 7 hele dage. Hærdningsscoren måles af serveren selv med `systemd-analyze security` ved hver kørsel.",
+		},
+	},
 	exposure: {
 		value: "1.3",
 		max: "10",
@@ -853,6 +1039,12 @@ export const fixes: Fix[] = [
 			"`api.log` viste „daemons not ready (restarting)“, selvom `wazuh-control status` viste, at alt kørte.",
 		fix: "Genstart efterlod runtime-filer i containeren: en `.restart`-markør fra dashboardets genstartsknap og forældede PID-filer, der fik `wazuh-modulesd` til at fejle. `docker restart` genskaber ikke containeren, så filerne overlevede. Nu genskaber jeg manageren med `docker compose up -d --force-recreate`, så runtime-mappen er ren, mens data og regler ligger sikkert i volumes.",
 	},
+	{
+		problem: "Windows-agenten var nyere end manageren",
+		found:
+			"Agenten på desktop kørte `4.14.11`, mens manageren kørte `4.14.6`. En agent, der er nyere end manageren, understøtter Wazuh ikke.",
+		fix: "Docker-stakken var låst til et bestemt image-tag, mens Windows-agenten var installeret med den nyeste MSI fra Wazuhs side. Jeg opgraderede hele stakken til `4.14.11`, og Windows-agenter installeres nu altid med den MSI, der matcher managerens version. Lærdom: versionsstyring skal gælde alle agenter, ikke kun Linux-agenten.",
+	},
 ];
 
 export const fixSteps = { found: "opdaget", fix: "løsning" };
@@ -869,9 +1061,9 @@ export const limitations: Card[] = [
 		status: "planlagt",
 	},
 	{
-		title: "kernefund er ikke triageret",
-		body: "Der er stadig mange kernefund på serveren, som jeg ikke har gennemgået mod Ubuntus CVE-tracker endnu.",
-		status: "planlagt",
+		title: "kernefund uden rettelse",
+		body: "768 af serverens 769 fund kommer fra Linux-kernen, og Canonical har ikke udgivet rettelser til dem endnu. Langt de fleste kræver lokal adgang, og serveren kan kun nås via Tailscale med nøglebaseret SSH. Jeg genvurderer dem, når rettelserne kommer.",
+		status: "accepteret",
 	},
 	{
 		title: "selvsigneret certifikat",
@@ -882,11 +1074,7 @@ export const limitations: Card[] = [
 
 export const roadmap: RoadmapItem[] = [
 	{
-		title: "triage af resterende kernefund mod Ubuntus CVE-tracker",
-		status: "planlagt",
-	},
-	{
-		title: "patching af desktop og en ny sårbarheds-baseline",
+		title: "genvurdering af kernefund, når Canonical udgiver rettelser",
 		status: "planlagt",
 	},
 	{

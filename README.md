@@ -25,7 +25,7 @@ bun run build
 
 ## Live SOC data
 
-`/api/soc-stats` accepts Ed25519-signed, aggregated stats pushed from the SOC server and stores them in Vercel Blob. The page re-verifies the signature on every read. Each accepted push also updates `soc-history.json` (one vulnerability snapshot per UTC day, max 90 days), which is strictly validated on read and ignored if invalid. Required env vars: `SOC_STATS_PUBLIC_KEY` and the Vercel Blob token.
+`/api/soc-stats` accepts Ed25519-signed, aggregated stats pushed from the SOC server and stores them in Vercel Blob. The page re-verifies the signature on every read. Both payload versions are accepted (`v: 1` hourly, `v: 2` every 15 minutes with many more aggregates). Each accepted v2 push also updates `soc-history.json` (one row per UTC day, max 90 days), which is strictly validated on read and ignored if invalid. Run `bun run test:soc` to check the validation against signed v1/v2 payloads. Required env vars: `SOC_STATS_PUBLIC_KEY` and the Vercel Blob token.
 
 ## Security headers
 

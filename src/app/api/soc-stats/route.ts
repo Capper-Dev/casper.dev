@@ -9,7 +9,7 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_BODY = 8192;
+const MAX_BODY = 32_768;
 const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 const MAX_SKEW_MS = 5 * 60 * 1000;
 
@@ -50,7 +50,8 @@ export async function POST(req: Request) {
 		return status(409);
 
 	await writeEnvelope(opened.envelope);
-	await recordHistory(opened.stats).catch(() => undefined);
+	if (opened.stats.v === 2)
+		await recordHistory(opened.stats).catch(() => undefined);
 	return status(204);
 }
 

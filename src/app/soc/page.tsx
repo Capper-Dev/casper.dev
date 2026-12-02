@@ -12,6 +12,8 @@ import { Section } from "@/components/soc/section";
 import { SectionNav } from "@/components/soc/section-nav";
 import { SocIntro } from "@/components/soc/soc-intro";
 import { TuningCase } from "@/components/soc/tuning-case";
+import { VulnCase } from "@/components/soc/vuln-case";
+import { VulnTimeline } from "@/components/soc/vuln-timeline";
 import { VulnerabilityOverview } from "@/components/soc/vulnerability-overview";
 import { labelClass } from "@/components/ui/styles";
 import {
@@ -24,6 +26,7 @@ import {
 	soc,
 } from "@/lib/soc";
 import { readHistory } from "@/lib/soc-history";
+import { liveView } from "@/lib/soc-live";
 import { readStats } from "@/lib/soc-stats";
 
 export const revalidate = 300;
@@ -62,6 +65,7 @@ function sectionProps(id: Exclude<SectionId, "overview">) {
 
 export default async function SocPage() {
 	const [live, history] = await Promise.all([readStats(), readHistory()]);
+	const view = liveView(live, history);
 
 	return (
 		<main lang="da" className="px-6 pt-4 pb-24 lg:pt-16">
@@ -72,7 +76,7 @@ export default async function SocPage() {
 				<SectionNav items={navItems} />
 
 				<div className="min-w-0">
-					<SocIntro />
+					<SocIntro view={view} />
 
 					<Section {...sectionProps("architecture")}>
 						<Architecture />
@@ -85,15 +89,13 @@ export default async function SocPage() {
 					</Section>
 
 					<Section {...sectionProps("live")}>
-						<LiveStats data={live} />
+						<LiveStats view={view} />
 					</Section>
 
 					<Section {...sectionProps("numbers")}>
-						<VulnerabilityOverview
-							current={live?.stats.vulnerabilities ?? null}
-							stale={live?.stale ?? false}
-							history={history}
-						/>
+						<VulnTimeline />
+						<VulnerabilityOverview view={view} />
+						<VulnCase />
 					</Section>
 
 					<Section {...sectionProps("detections")}>
@@ -106,7 +108,7 @@ export default async function SocPage() {
 
 					<Section {...sectionProps("pipeline")}>
 						<Pipeline />
-						<PipelineDetails />
+						<PipelineDetails view={view} />
 					</Section>
 
 					<Section {...sectionProps("ai")}>

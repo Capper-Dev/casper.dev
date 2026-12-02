@@ -2,47 +2,41 @@ import { Badge } from "@/components/ui/badge";
 import { cardClass, labelClass } from "@/components/ui/styles";
 import { formatNumber } from "@/lib/format";
 import { live } from "@/lib/soc";
-import type { Levels, SocStats } from "@/lib/soc-stats";
+import { type LiveView, platformSummary } from "@/lib/soc-live";
+import type { Levels } from "@/lib/soc-stats";
+import { changeTone, DayBars, Sparkline, signed } from "./charts";
+import { LiveAgo } from "./live-ago";
+import { LiveTag } from "./live-tag";
 import { RichText } from "./rich-text";
 import { Hint } from "./term";
 
-function CardTitle({ hint }: { hint: keyof typeof live.hints }) {
+type HintKey = keyof typeof live.hints;
+
+function CardTitle({ hint, stale }: { hint: HintKey; stale: boolean }) {
 	const { title, body } = live.hints[hint];
 	return (
-		<h3 className="flex items-center gap-1 text-sm text-neutral-400">
-			{title}
-			<Hint title={title} body={body} />
+		<h3 className="flex items-center justify-between gap-2 text-sm text-neutral-400">
+			<span className="flex items-center gap-1">
+				{title}
+				<Hint title={title} body={body} />
+			</span>
+			<LiveTag stale={stale} />
 		</h3>
 	);
 }
 
-const levels: { key: keyof Levels; label: string; dot: string }[] = [
-	{ key: "low", label: "lav", dot: "bg-neutral-500" },
-	{ key: "medium", label: "mellem", dot: "bg-amber-400" },
-	{ key: "high", label: "høj", dot: "bg-red-400" },
+const levels: { key: keyof Levels; dot: string }[] = [
+	{ key: "low", dot: "bg-neutral-500" },
+	{ key: "medium", dot: "bg-amber-400" },
+	{ key: "high", dot: "bg-red-400" },
 ];
 
-const severities: {
-	key: keyof SocStats["vulnerabilities"];
-	label: string;
-	dot: string;
-}[] = [
-	{ key: "critical", label: "critical", dot: "bg-red-400" },
-	{ key: "high", label: "high", dot: "bg-amber-400" },
-	{ key: "medium", label: "medium", dot: "bg-neutral-500" },
-	{ key: "low", label: "low", dot: "bg-neutral-700" },
-];
-
-function timeAgo(iso: string) {
-	const minutes = Math.max(
-		0,
-		Math.floor((Date.now() - Date.parse(iso)) / 60_000),
-	);
-	if (minutes < 60) return `${minutes} min`;
-	const hours = Math.floor(minutes / 60);
-	if (hours < 48) return `${hours} t`;
-	return `${Math.floor(hours / 24)} dage`;
-}
+const severities = [
+	{ key: "critical", dot: "bg-red-400" },
+	{ key: "high", dot: "bg-amber-400" },
+	{ key: "medium", dot: "bg-neutral-500" },
+	{ key: "low", dot: "bg-neutral-700" },
+] as const;
 
 function Dot({ className }: { className: string }) {
 	return (
@@ -57,65 +51,66 @@ function Note() {
 	return <p className="text-muted mt-4 text-xs">{live.footer}</p>;
 }
 
-export function LiveStats({
-	data,
-}: {
-	data: { stats: SocStats; stale: boolean } | null;
-}) {
-	if (!data) {
+function hourLabel(generatedAt: string, index: number) {
+	const end = Date.parse(generatedAt) - 60 * 60 * 1000;
+	const start = new Date(end - (24 - index) * 60 * 60 * 1000);
+	return `${String(start.getUTCHours()).padStart(2, "0")}:00 UTC`;
+}
+
+export function LiveStats({ view }: { view: LiveView | null }) {
+	if (!view) {
 		return (
 			<>
 				<p
 					className={`flex items-center gap-2 ${cardClass} text-muted p-5 text-sm`}
 				>
 					<Dot className="bg-neutral-600" />
-					Live-data ikke tilgængelig
+					{live.unavailable}
 				</p>
 				<Note />
 			</>
 		);
 	}
 
-	const { stats, stale } = data;
-	const tactics = [...stats.tactics_7d].sort((a, b) => b.count - a.count);
-	const maxTactic = Math.max(1, ...tactics.map((t) => t.count));
+	const { stale, agents, alerts } = view;
+	const platforms = platformSummary(agents.platforms, live.platforms);
+	const maxTactic = Math.max(1, ...view.tactics.map((t) => t.count));
 
 	return (
 		<>
 			<div className={stale ? "opacity-60" : undefined}>
 				<div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
-					<span className="flex items-center gap-2 font-mono tracking-widest text-neutral-300 uppercase">
-						<span
-							aria-hidden="true"
-							className={`size-2 rounded-full ${
-								stale ? "bg-neutral-600" : "bg-emerald-400"
-							}`}
-						/>
-						live
-					</span>
-					{stale && <Badge tone="warn">data forsinket</Badge>}
+					<LiveTag stale={stale} />
+					{stale && <Badge tone="warn">{live.stale}</Badge>}
 					<span className="text-muted ml-auto">
-						opdateret for{" "}
-						<time
-							dateTime={stats.generated_at}
+						{live.updated}{" "}
+						<LiveAgo
+							iso={view.generatedAt}
 							className="font-mono text-neutral-400"
-						>
-							{timeAgo(stats.generated_at)}
-						</time>{" "}
-						siden
+						/>
 					</span>
 				</div>
 
 				<div className="grid gap-3 sm:grid-cols-3">
 					<div className={`flex flex-col ${cardClass} p-5`}>
-						<CardTitle hint="agents" />
+						<CardTitle hint="agents" stale={stale} />
 						<p className="mt-auto pt-4 font-mono text-4xl font-semibold text-neutral-100 tabular-nums">
-							{formatNumber(stats.agents_active)}
+							{formatNumber(agents.active)}
+							{agents.total !== null && (
+								<span className="text-muted text-xl">
+									/{formatNumber(agents.total)}
+								</span>
+							)}
 						</p>
+						{platforms && (
+							<p className="text-muted mt-2 font-mono text-[11px]">
+								{platforms}
+							</p>
+						)}
 					</div>
 
 					<div className={`${cardClass} p-5 sm:col-span-2`}>
-						<CardTitle hint="alerts" />
+						<CardTitle hint="alerts" stale={stale} />
 						<table className="mt-3 w-full text-sm">
 							<thead>
 								<tr className={labelClass}>
@@ -130,32 +125,27 @@ export function LiveStats({
 										>
 											<span className="inline-flex items-center gap-1.5">
 												<Dot className={l.dot} />
-												{l.label}
+												{live.levels[l.key]}
 											</span>
 										</th>
 									))}
 								</tr>
 							</thead>
 							<tbody className="font-mono tabular-nums">
-								{(
-									[
-										["24 t", stats.alerts.h24],
-										["7 d", stats.alerts.d7],
-									] as const
-								).map(([period, counts]) => (
+								{(["h24", "d7"] as const).map((period) => (
 									<tr key={period} className="border-t border-neutral-900">
 										<th
 											scope="row"
 											className="text-muted py-2 text-left font-normal"
 										>
-											{period}
+											{live.periods[period]}
 										</th>
 										{levels.map((l) => (
 											<td
 												key={l.key}
 												className="py-2 text-right text-lg text-neutral-100"
 											>
-												{formatNumber(counts[l.key])}
+												{formatNumber(alerts[period][l.key])}
 											</td>
 										))}
 									</tr>
@@ -165,15 +155,73 @@ export function LiveStats({
 					</div>
 				</div>
 
+				{(alerts.hourly || alerts.daily) && (
+					<div className="mt-3 grid gap-3 sm:grid-cols-2">
+						{alerts.hourly && (
+							<div className={`${cardClass} p-5`}>
+								<CardTitle hint="hourly" stale={stale} />
+								<Sparkline
+									label={live.hints.hourly.title}
+									points={alerts.hourly.map((value, i) => ({
+										key: String(i),
+										title: hourLabel(view.generatedAt, i),
+										value,
+									}))}
+									start={live.hourlyRange.start}
+									end={live.hourlyRange.end}
+								/>
+							</div>
+						)}
+						{alerts.daily && alerts.daily.length > 0 && (
+							<div className={`${cardClass} p-5`}>
+								<CardTitle hint="daily" stale={stale} />
+								<DayBars days={alerts.daily} label={live.hints.daily.title} />
+								<p className="text-muted mt-3 text-xs">
+									{live.weekLabel}:{" "}
+									<span
+										className={`font-mono ${
+											alerts.weekChange !== null
+												? changeTone(alerts.weekChange)
+												: ""
+										}`}
+									>
+										{alerts.weekChange !== null
+											? `${signed(alerts.weekChange, 1)} %`
+											: "—"}
+									</span>
+								</p>
+							</div>
+						)}
+					</div>
+				)}
+
+				{alerts.categories && (
+					<dl className="mt-3 grid grid-cols-3 gap-3">
+						{live.categories.map((c) => (
+							<div key={c.key} className={`flex flex-col ${cardClass} p-4`}>
+								<dt className="text-muted order-2 mt-1 text-xs">{c.label}</dt>
+								<dd className="order-1 font-mono text-2xl font-semibold text-neutral-100 tabular-nums">
+									{formatNumber(alerts.categories?.[c.key] ?? 0)}
+								</dd>
+							</div>
+						))}
+						<div className="text-muted col-span-3 -mt-1 flex items-center gap-1 text-xs">
+							{live.hints.categories.title}
+							<Hint
+								title={live.hints.categories.title}
+								body={live.hints.categories.body}
+							/>
+						</div>
+					</dl>
+				)}
+
 				<div className={`mt-3 ${cardClass} p-5`}>
-					<CardTitle hint="tactics" />
-					{tactics.length === 0 ? (
-						<p className="text-muted mt-3 text-sm">
-							ingen taktikker observeret
-						</p>
+					<CardTitle hint="tactics" stale={stale} />
+					{view.tactics.length === 0 ? (
+						<p className="text-muted mt-3 text-sm">{live.noTactics}</p>
 					) : (
 						<ul className="mt-4 space-y-2.5">
-							{tactics.map((t) => (
+							{view.tactics.map((t) => (
 								<li
 									key={t.tactic}
 									className="grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-3 text-xs sm:grid-cols-[11rem_1fr_auto]"
@@ -192,10 +240,21 @@ export function LiveStats({
 									</span>
 									<span className="font-mono text-neutral-200 tabular-nums">
 										{formatNumber(t.count)}
+										<span className="text-muted ml-2 inline-block w-9 text-right">
+											{t.share}%
+										</span>
 									</span>
 								</li>
 							))}
 						</ul>
+					)}
+					{alerts.techniques !== null && (
+						<p className="mt-4 text-sm text-neutral-300">
+							<span className="font-mono text-neutral-100">
+								{formatNumber(alerts.techniques)}
+							</span>{" "}
+							{live.techniques}
+						</p>
 					)}
 					<p className="text-muted mt-4 text-xs">
 						<RichText text={live.tacticsNote} />{" "}
@@ -209,16 +268,16 @@ export function LiveStats({
 				</div>
 
 				<div className={`mt-3 ${cardClass} p-5`}>
-					<CardTitle hint="vulnerabilities" />
+					<CardTitle hint="vulnerabilities" stale={stale} />
 					<dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
 						{severities.map((s) => (
 							<div key={s.key} className="flex flex-col">
 								<dt className="text-muted order-2 mt-1 flex items-center gap-1.5 text-xs">
 									<Dot className={s.dot} />
-									{s.label}
+									{s.key}
 								</dt>
 								<dd className="order-1 font-mono text-2xl font-semibold text-neutral-100 tabular-nums">
-									{formatNumber(stats.vulnerabilities[s.key])}
+									{formatNumber(view.vulns[s.key])}
 								</dd>
 							</div>
 						))}
