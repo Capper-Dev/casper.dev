@@ -15,7 +15,7 @@ function ExplainList({ what, why, how }: Explain) {
 		{ label: "hvordan", text: how, className: "text-neutral-400" },
 	];
 	return (
-		<dl className="mb-8 grid gap-x-5 gap-y-1 border-l border-neutral-800 pl-4 text-sm sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-y-2.5">
+		<dl className="border-rule mb-8 grid gap-x-5 gap-y-1 border-l pl-4 text-sm sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-y-2.5">
 			{rows.map((row) => (
 				<div key={row.label} className="contents">
 					<dt className={`${labelClass} mt-2 sm:mt-0 sm:pt-[3px]`}>
@@ -57,7 +57,7 @@ export function Section({
 				tabIndex={-1}
 				className="mb-6 flex scroll-mt-20 gap-3 font-mono text-[11px] tracking-widest text-neutral-300 uppercase focus:outline-none lg:scroll-mt-12"
 			>
-				<span aria-hidden="true" className="text-muted">
+				<span aria-hidden="true" className="text-index">
 					{pad2(index)}
 				</span>
 				{title}

@@ -25,6 +25,22 @@ export const honeypot = {
 	],
 };
 
+const terminalResponses: Record<string, string> = {
+	"/bin/busybox HISILICON": "applet not found",
+};
+
+export const terminal = {
+	label: "en rigtig telnet-session fra loggen",
+	host: "cowrie · telnet · port 23",
+	prompt: "$",
+	responses: terminalResponses,
+	blocked: "hent payload … blokeret · ingen vej ud",
+};
+
+export const heroStats = {
+	telnetShare: "telnet-andel · 7 d",
+};
+
 export const sections = {
 	overview: { title: "overblik" },
 	architecture: {

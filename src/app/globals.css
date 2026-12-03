@@ -7,6 +7,9 @@
 	--color-surface: #0f0f0f;
 	--color-surface-strong: #121212;
 	--color-muted: #8a8a8a;
+	--color-index: var(--color-muted);
+	--color-marker: var(--color-neutral-300);
+	--color-rule: var(--color-neutral-800);
 	--animate-rise: rise 0.6s ease-out both;
 	--animate-rise-sm: rise-sm 0.6s ease-out both;
 	--animate-pop: pop 0.15s ease-out both;
@@ -58,6 +61,12 @@ body {
 	li:not(:has(a:hover, a:focus-visible))
 	a {
 	opacity: 0.35;
+}
+
+[data-accent="amber"] {
+	--color-index: var(--color-amber-400);
+	--color-marker: var(--color-amber-400);
+	--color-rule: color-mix(in oklab, var(--color-amber-400) 35%, transparent);
 }
 
 :root[data-present] {

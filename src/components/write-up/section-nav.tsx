@@ -104,7 +104,7 @@ export function SectionNav({ items }: { items: Item[] }) {
 						>
 							<span
 								aria-hidden="true"
-								className={on ? "text-neutral-300" : "text-muted"}
+								className={on ? "text-marker" : "text-muted"}
 							>
 								{pad2(i)}
 							</span>

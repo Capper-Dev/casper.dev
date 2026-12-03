@@ -57,7 +57,7 @@ export default async function HoneypotPage() {
 	const data = await readHoneypotStats();
 
 	return (
-		<main lang="da" className="px-6 pt-4 pb-24 lg:pt-16">
+		<main lang="da" data-accent="amber" className="px-6 pt-4 pb-24 lg:pt-16">
 			<div
 				data-layout=""
 				className="mx-auto w-full max-w-2xl lg:grid lg:max-w-[64rem] lg:grid-cols-[11rem_minmax(0,46rem)] lg:justify-between lg:gap-12"
