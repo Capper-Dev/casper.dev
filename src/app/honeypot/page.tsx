@@ -57,47 +57,49 @@ export default async function HoneypotPage() {
 	const data = await readHoneypotStats();
 
 	return (
-		<main lang="da" data-accent="amber" className="px-6 pt-4 pb-24 lg:pt-16">
-			<div
-				data-layout=""
-				className="mx-auto w-full max-w-2xl lg:grid lg:max-w-[64rem] lg:grid-cols-[11rem_minmax(0,46rem)] lg:justify-between lg:gap-12"
-			>
-				<SectionNav items={navItems} />
+		<main lang="da" className="px-6 pt-4 pb-24 lg:pt-16">
+			<div className="mx-auto w-full max-w-2xl lg:max-w-[64rem]">
+				<HoneypotIntro data={data} />
 
-				<div className="min-w-0">
-					<HoneypotIntro data={data} />
+				<div
+					data-layout=""
+					className="lg:grid lg:grid-cols-[minmax(0,46rem)_11rem] lg:justify-between lg:gap-12 lg:[&>aside]:pt-24"
+				>
+					<SectionNav items={navItems} />
 
-					<Section {...sectionProps("architecture")}>
-						<HoneypotArchitecture />
-					</Section>
+					<div className="min-w-0 lg:order-first">
+						<Section {...sectionProps("architecture")}>
+							<HoneypotArchitecture />
+						</Section>
 
-					<Section {...sectionProps("isolation")}>
-						<CardGrid items={isolation} />
-					</Section>
+						<Section {...sectionProps("isolation")}>
+							<CardGrid items={isolation} />
+						</Section>
 
-					<Section {...sectionProps("live")}>
-						<HoneypotLive data={data} />
-					</Section>
+						<Section {...sectionProps("live")}>
+							<HoneypotLive data={data} />
+						</Section>
 
-					<Section {...sectionProps("soc")}>
-						<SocRules />
-					</Section>
+						<Section {...sectionProps("soc")}>
+							<SocRules />
+						</Section>
 
-					<Section {...sectionProps("mirai")}>
-						<MiraiCase />
-					</Section>
+						<Section {...sectionProps("mirai")}>
+							<MiraiCase />
+						</Section>
 
-					<Section {...sectionProps("rootcheck")}>
-						<RootcheckCase />
-					</Section>
+						<Section {...sectionProps("rootcheck")}>
+							<RootcheckCase />
+						</Section>
 
-					<Section {...sectionProps("limitations")}>
-						<CardGrid items={limitations} />
-					</Section>
+						<Section {...sectionProps("limitations")}>
+							<CardGrid items={limitations} />
+						</Section>
 
-					<Section {...sectionProps("roadmap")}>
-						<BulletList items={roadmap} />
-					</Section>
+						<Section {...sectionProps("roadmap")}>
+							<BulletList items={roadmap} />
+						</Section>
+					</div>
 				</div>
 			</div>
 		</main>

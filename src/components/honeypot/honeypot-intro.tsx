@@ -31,24 +31,47 @@ export function HoneypotIntro({ data }: { data: LiveHoneypot | null }) {
 				<ArrowLeft aria-hidden="true" className="size-3.5" strokeWidth={2} />
 				casper
 			</Link>
-			<p className="mt-10 font-mono text-[11px] tracking-widest text-amber-400 uppercase">
-				{architecture.exposedPort} · {architecture.exposedNote}
-			</p>
-			<h1
-				id="overview"
-				tabIndex={-1}
-				className="mt-3 scroll-mt-20 text-5xl font-bold tracking-tight focus:outline-none md:text-6xl"
-			>
-				{honeypot.title}
-			</h1>
-			<p className="mt-5 text-neutral-400">
-				<RichText text={honeypot.lede} />
-			</p>
-
-			<AttackTerminal />
+			<div className="mt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-start lg:gap-14">
+				<div>
+					<p className="text-muted font-mono text-[11px] tracking-widest uppercase">
+						{architecture.exposedPort} · {architecture.exposedNote}
+					</p>
+					<h1
+						id="overview"
+						tabIndex={-1}
+						className="mt-3 scroll-mt-20 text-5xl font-bold tracking-tight focus:outline-none md:text-6xl"
+					>
+						{honeypot.title}
+					</h1>
+					<p className="mt-5 text-neutral-400">
+						<RichText text={honeypot.lede} />
+					</p>
+					<ul aria-label="Stack" className="mt-6 flex flex-wrap gap-2">
+						{honeypot.stack.map((item) => (
+							<li key={item}>
+								<Badge>{item}</Badge>
+							</li>
+						))}
+					</ul>
+					<Link
+						href={honeypot.socLink.href}
+						className={`mt-8 inline-flex items-center gap-2 text-sm ${linkClass}`}
+					>
+						{honeypot.socLink.label}
+						<ArrowRight
+							aria-hidden="true"
+							className="size-3.5"
+							strokeWidth={2}
+						/>
+					</Link>
+				</div>
+				<div className="mt-8 lg:mt-2">
+					<AttackTerminal />
+				</div>
+			</div>
 
 			{data && h24 && (
-				<div className="mt-6">
+				<div className="mt-10">
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
 						<LiveTag stale={data.stale} />
 						{data.stale && <Badge tone="warn">{live.stale}</Badge>}
@@ -77,11 +100,11 @@ export function HoneypotIntro({ data }: { data: LiveHoneypot | null }) {
 								value: telnetShare(data.stats.protocols_7d),
 							},
 						].map((stat) => (
-							<div key={stat.label} className="flex flex-col p-4">
+							<div key={stat.label} className="flex flex-col p-4 sm:p-5">
 								<dt className="text-muted order-2 mt-1 text-xs">
 									{stat.label}
 								</dt>
-								<dd className="order-1 font-mono text-2xl font-semibold text-amber-400 tabular-nums sm:text-3xl">
+								<dd className="order-1 font-mono text-2xl font-semibold text-neutral-100 tabular-nums sm:text-4xl">
 									{stat.value}
 								</dd>
 							</div>
@@ -89,22 +112,6 @@ export function HoneypotIntro({ data }: { data: LiveHoneypot | null }) {
 					</dl>
 				</div>
 			)}
-
-			<ul aria-label="Stack" className="mt-6 flex flex-wrap gap-2">
-				{honeypot.stack.map((item) => (
-					<li key={item}>
-						<Badge>{item}</Badge>
-					</li>
-				))}
-			</ul>
-
-			<Link
-				href={honeypot.socLink.href}
-				className={`mt-8 inline-flex items-center gap-2 text-sm ${linkClass}`}
-			>
-				{honeypot.socLink.label}
-				<ArrowRight aria-hidden="true" className="size-3.5" strokeWidth={2} />
-			</Link>
 		</section>
 	);
 }

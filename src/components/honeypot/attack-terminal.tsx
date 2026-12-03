@@ -4,14 +4,14 @@ export function AttackTerminal() {
 	const commands = mirai.steps.flatMap((step) => step.commands);
 
 	return (
-		<figure className="mt-8 overflow-hidden rounded-md border border-amber-400/25 bg-[#070707]">
-			<div className="flex items-center justify-between gap-3 border-b border-amber-400/15 px-4 py-2.5">
+		<figure className="overflow-hidden rounded-md border border-neutral-800 bg-black/40">
+			<div className="flex items-center justify-between gap-3 border-b border-neutral-900 px-4 py-2.5">
 				<span className="flex items-center gap-1.5" aria-hidden="true">
 					<span className="size-2 rounded-full bg-neutral-800" />
 					<span className="size-2 rounded-full bg-neutral-800" />
 					<span className="size-2 rounded-full bg-neutral-800" />
 				</span>
-				<span className="truncate font-mono text-[11px] text-amber-400/80">
+				<span className="text-muted truncate font-mono text-[11px]">
 					{terminal.host}
 				</span>
 			</div>
@@ -19,7 +19,7 @@ export function AttackTerminal() {
 				<code>
 					{commands.map((command) => (
 						<span key={command} className="block">
-							<span className="text-amber-400 select-none">
+							<span className="text-neutral-500 select-none">
 								{terminal.prompt}{" "}
 							</span>
 							<span className="text-neutral-200">{command}</span>

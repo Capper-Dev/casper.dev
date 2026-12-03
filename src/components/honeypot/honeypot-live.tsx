@@ -162,7 +162,7 @@ export function HoneypotLive({ data }: { data: LiveHoneypot | null }) {
 								<dt className="text-muted flex items-center gap-1.5 text-xs">
 									<span
 										aria-hidden="true"
-										className={`size-2 rounded-full ${key === "ssh" ? "bg-neutral-100" : "bg-amber-400"}`}
+										className={`size-2 rounded-full ${key === "ssh" ? "bg-neutral-100" : "bg-neutral-500"}`}
 									/>
 									{live.protocols[key]}
 								</dt>
@@ -187,7 +187,7 @@ export function HoneypotLive({ data }: { data: LiveHoneypot | null }) {
 								{
 									key: "telnet",
 									value: stats.protocols_7d.telnet,
-									className: "bg-amber-400",
+									className: "bg-neutral-500",
 								},
 							]}
 						/>

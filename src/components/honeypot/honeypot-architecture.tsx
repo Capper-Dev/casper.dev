@@ -63,7 +63,7 @@ export function HoneypotArchitecture() {
 			<defs>
 				{[
 					{ id: "hp-arrow", fill: "fill-neutral-500" },
-					{ id: "hp-arrow-open", fill: "fill-amber-400" },
+					{ id: "hp-arrow-open", fill: "fill-neutral-200" },
 					{ id: "hp-arrow-dim", fill: "fill-neutral-700" },
 				].map((m) => (
 					<marker
@@ -102,9 +102,9 @@ export function HoneypotArchitecture() {
 				pathLength={1}
 				strokeDasharray="1"
 				markerEnd="url(#hp-arrow-open)"
-				className={`stroke-amber-400 ${draw}`}
+				className={`stroke-neutral-200 ${draw}`}
 			/>
-			<text x="212" y="70" className="fill-amber-400 text-[11px]">
+			<text x="212" y="70" className="fill-neutral-200 text-[11px]">
 				{a.exposedPort}
 			</text>
 			<text x="212" y="86" className="fill-neutral-500 text-[11px]">
@@ -138,7 +138,7 @@ export function HoneypotArchitecture() {
 				h={72}
 				name={a.cowrie.name}
 				lines={a.cowrie.lines}
-				className="fill-surface stroke-amber-400/60"
+				className="fill-surface stroke-neutral-400"
 			/>
 
 			<path

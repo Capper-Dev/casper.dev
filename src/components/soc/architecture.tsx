@@ -43,7 +43,7 @@ export function Architecture() {
 						markerHeight="6"
 						orient="auto-start-reverse"
 					>
-						<path d="M0 0 8 4 0 8z" className="fill-amber-400" />
+						<path d="M0 0 8 4 0 8z" className="fill-neutral-300" />
 					</marker>
 				</defs>
 
@@ -203,9 +203,9 @@ export function Architecture() {
 					pathLength={1}
 					strokeDasharray="1"
 					markerEnd="url(#arch-arrow-open)"
-					className={`stroke-amber-400 ${draw}`}
+					className={`stroke-neutral-300 ${draw}`}
 				/>
-				<text x="300" y="38" className="fill-amber-400 text-[11px]">
+				<text x="300" y="38" className="fill-neutral-300 text-[11px]">
 					{honeypot.port}
 				</text>
 				<text x="300" y="51" className="fill-neutral-500 text-[11px]">
@@ -229,9 +229,9 @@ export function Architecture() {
 					height="64"
 					rx="6"
 					strokeDasharray="5 4"
-					className="fill-canvas stroke-amber-400/60"
+					className="fill-canvas stroke-neutral-500"
 				/>
-				<circle cx="36" cy="491" r="3" className="fill-amber-400" />
+				<circle cx="36" cy="491" r="3" className="fill-neutral-300" />
 				<text x="48" y="495" className="fill-neutral-100 text-[13px]">
 					{honeypot.name}
 				</text>
