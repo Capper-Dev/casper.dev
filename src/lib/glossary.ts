@@ -149,6 +149,10 @@ export const glossary = {
 		term: "human-in-the-loop",
 		body: "En automatisering, hvor et menneske skal godkende, før noget bliver til virkelighed.",
 	},
+	asciicast: {
+		term: "asciicast",
+		body: "Et filformat til terminal-optagelser. Det gemmer teksten og timingen, ikke billeder, så afspilningen er rigtig tekst, man kan markere og kopiere.",
+	},
 	honeypot: {
 		term: "honeypot",
 		body: "En server, der kun findes for at blive angrebet. Alt, angriberne gør, bliver logget, så man kan lære af det – uden at noget rigtigt er i fare.",

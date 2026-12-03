@@ -31,4 +31,6 @@ bun run build
 
 Set in `next.config.ts`: CSP, HSTS, `X-Frame-Options`, `frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` and `Permissions-Policy`.
 
+CSP relaxed minimally and on one route only, for the WebAssembly player: `/honeypot` gets `'wasm-unsafe-eval'` in `script-src` via a route-specific `headers()` rule (it overrides the global CSP header), because the asciinema player runs its terminal emulator as WebAssembly. It permits compiling WebAssembly only, not `eval` of JavaScript. Every other route keeps the stricter CSP without it.
+
 `script-src` keeps `'unsafe-inline'` because Next.js inlines its RSC bootstrap scripts. Removing it requires a per-request nonce, which would force every page to render dynamically. The site has no user input, forms or third-party scripts, so the static pages are worth more than the nonce here.

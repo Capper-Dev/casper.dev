@@ -4,16 +4,17 @@
 	"private": true,
 	"scripts": {
 		"dev": "next dev --turbo --port 4000",
-		"build": "next build",
+		"build": "bun scripts/check-casts.ts --quiet && next build",
 		"check": "biome check .",
 		"check:unsafe": "biome check --write --unsafe .",
 		"check:write": "biome check --write .",
-		"test": "bun scripts/check-soc-stats.ts && bun scripts/check-honeypot-stats.ts",
+		"test": "bun scripts/check-soc-stats.ts && bun scripts/check-honeypot-stats.ts && bun scripts/check-honeypot-sim.ts && bun scripts/check-casts.ts",
 		"test:soc": "bun scripts/check-soc-stats.ts",
-		"test:honeypot": "bun scripts/check-honeypot-stats.ts"
+		"test:honeypot": "bun scripts/check-honeypot-stats.ts && bun scripts/check-honeypot-sim.ts && bun scripts/check-casts.ts"
 	},
 	"dependencies": {
 		"@vercel/blob": "^2.9.0",
+		"asciinema-player": "3.18.1",
 		"lucide-react": "^1.85.0",
 		"next": "16.4.6",
 		"react": "19.3.1",

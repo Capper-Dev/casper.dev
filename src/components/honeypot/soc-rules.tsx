@@ -10,12 +10,12 @@ export function SocRules() {
 		<>
 			<div className={`overflow-x-auto ${cardClass}`}>
 				<table className="w-full text-left text-sm">
-					<caption className="px-4 pt-4 text-left font-mono text-xs text-neutral-300">
-						<span className="sr-only">{socRules.caption}: </span>
-						{socRules.range}
-					</caption>
+					<caption className="sr-only">{socRules.caption}</caption>
 					<thead className="border-b border-neutral-800">
 						<tr className={labelClass}>
+							<th scope="col" className={thClass}>
+								{socRules.headers.rule}
+							</th>
 							<th scope="col" className={thClass}>
 								{socRules.headers.event}
 							</th>
@@ -29,7 +29,10 @@ export function SocRules() {
 					</thead>
 					<tbody className="divide-y divide-neutral-900">
 						{socRules.rules.map((rule) => (
-							<tr key={rule.event}>
+							<tr key={rule.id}>
+								<td className="px-4 py-2.5 font-mono text-neutral-300">
+									{rule.id}
+								</td>
 								<th
 									scope="row"
 									className="px-4 py-2.5 font-normal text-neutral-300"

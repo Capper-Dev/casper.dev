@@ -1037,6 +1037,12 @@ export const fixes: Fix[] = [
 			"Agenten på desktop kørte `4.14.11`, mens manageren kørte `4.14.6`. En agent, der er nyere end manageren, understøtter Wazuh ikke.",
 		fix: "Docker-stakken var låst til et bestemt image-tag, mens Windows-agenten var installeret med den nyeste MSI fra Wazuhs side. Jeg opgraderede hele stakken til `4.14.11`, og Windows-agenter installeres nu altid med den MSI, der matcher managerens version. Lærdom: versionsstyring skal gælde alle agenter, ikke kun Linux-agenten.",
 	},
+	{
+		problem: "Terminal-afspilleren på honeypot-siden kræver WebAssembly",
+		found:
+			"Afspilleren kører sin terminal-emulator som WebAssembly, og sitets CSP tillod det ikke.",
+		fix: "CSP lempet minimalt og kun på én route til WebAssembly-afspilleren: `'wasm-unsafe-eval'` gælder kun `/honeypot`, og resten af sitet beholder den strammere CSP. Det tillader kun WebAssembly, ikke `eval` af JavaScript.",
+	},
 ];
 
 export const fixSteps = { found: "opdaget", fix: "løsning" };
@@ -1067,14 +1073,6 @@ export const limitations: Card[] = [
 export const roadmap: RoadmapItem[] = [
 	{
 		title: "genvurdering af kernefund, når Canonical udgiver rettelser",
-		status: "planlagt",
-	},
-	{
-		title: "rotation af credentials for Wazuh API-brugeren",
-		status: "planlagt",
-	},
-	{
-		title: "2FA på Tailscale-kontoen og konfiguration i git til genopbygning",
 		status: "planlagt",
 	},
 	{

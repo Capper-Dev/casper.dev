@@ -1,0 +1,21 @@
+{
+	"generated_at": "2026-12-03T18:57:05+00:00",
+	"sessions": [
+		{
+			"id": "846b68bd9f84",
+			"file": "846b68bd9f84.cast",
+			"protocol": "ssh",
+			"date": "2026-12-03",
+			"commands": 69,
+			"duration_s": 19.4
+		},
+		{
+			"id": "8479233e49e5",
+			"file": "8479233e49e5.cast",
+			"protocol": "telnet",
+			"date": "2026-12-03",
+			"commands": 20,
+			"duration_s": 3.8
+		}
+	]
+}

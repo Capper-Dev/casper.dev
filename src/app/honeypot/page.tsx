@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AttackLab } from "@/components/honeypot/attack-lab";
 import { HoneypotArchitecture } from "@/components/honeypot/honeypot-architecture";
 import { HoneypotIntro } from "@/components/honeypot/honeypot-intro";
 import { HoneypotLive } from "@/components/honeypot/honeypot-live";
@@ -78,6 +79,10 @@ export default async function HoneypotPage() {
 
 						<Section {...sectionProps("live")}>
 							<HoneypotLive data={data} />
+						</Section>
+
+						<Section {...sectionProps("lab")}>
+							<AttackLab />
 						</Section>
 
 						<Section {...sectionProps("soc")}>
