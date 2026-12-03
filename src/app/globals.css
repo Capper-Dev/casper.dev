@@ -53,6 +53,13 @@ body {
 	line-height: 1.6;
 }
 
+/* Fade the other projects while one is hovered or focused. */
+.dim-list:has(a:hover, a:focus-visible)
+	li:not(:has(a:hover, a:focus-visible))
+	a {
+	opacity: 0.35;
+}
+
 :root[data-present] {
 	font-size: 118.75%;
 }
