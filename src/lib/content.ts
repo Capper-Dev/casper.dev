@@ -14,6 +14,7 @@ export const siteUrl = "https://www.casper.dev";
 
 export const projects: Project[] = [
 	{ title: "home-soc", href: "/soc" },
+	{ title: "honeypot", href: "/honeypot" },
 	{ title: "priser", href: "https://priser.casper.dev", private: true },
 	{ title: "portfolio", href: "https://github.com/Capper-Dev/casper.dev" },
 	{

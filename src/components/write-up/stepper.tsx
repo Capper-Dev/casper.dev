@@ -1,5 +1,5 @@
 import { pad2 } from "@/lib/format";
-import type { Step } from "@/lib/soc";
+import type { Step } from "@/lib/write-up";
 import { Paragraphs } from "./rich-text";
 
 export function Stepper({ label, steps }: { label: string; steps: Step[] }) {

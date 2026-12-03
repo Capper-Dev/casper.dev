@@ -8,7 +8,9 @@
 		"check": "biome check .",
 		"check:unsafe": "biome check --write --unsafe .",
 		"check:write": "biome check --write .",
-		"test:soc": "bun scripts/check-soc-stats.ts"
+		"test": "bun scripts/check-soc-stats.ts && bun scripts/check-honeypot-stats.ts",
+		"test:soc": "bun scripts/check-soc-stats.ts",
+		"test:honeypot": "bun scripts/check-honeypot-stats.ts"
 	},
 	"dependencies": {
 		"@vercel/blob": "^2.9.0",

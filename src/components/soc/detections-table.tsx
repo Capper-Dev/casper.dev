@@ -1,7 +1,7 @@
 import { cardClass, labelClass } from "@/components/ui/styles";
+import { RichText } from "@/components/write-up/rich-text";
+import { StatusBadge } from "@/components/write-up/status-badge";
 import { detectionNote, detections } from "@/lib/soc";
-import { RichText } from "./rich-text";
-import { StatusBadge } from "./status-badge";
 
 const thClass = "px-4 py-3 font-normal whitespace-nowrap";
 const columns = ["test", "mitre-teknik", "regel", "niveau", "resultat"];

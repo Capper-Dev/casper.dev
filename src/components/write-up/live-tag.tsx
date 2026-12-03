@@ -1,4 +1,4 @@
-import { live } from "@/lib/soc";
+import { writeUp } from "@/lib/write-up";
 
 export function LiveTag({ stale = false }: { stale?: boolean }) {
 	return (
@@ -7,7 +7,7 @@ export function LiveTag({ stale = false }: { stale?: boolean }) {
 				aria-hidden="true"
 				className={`size-1.5 rounded-full ${stale ? "bg-neutral-600" : "bg-emerald-400"}`}
 			/>
-			{live.liveTag}
+			{writeUp.liveTag}
 		</span>
 	);
 }

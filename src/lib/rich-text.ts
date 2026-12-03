@@ -1,4 +1,4 @@
-import { lookup } from "./soc-glossary";
+import { lookup } from "./glossary";
 
 const RICH_TOKEN = /(`[^`]+`|\[\[[^\]]+\]\])/;
 

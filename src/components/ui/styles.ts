@@ -1,4 +1,4 @@
-import type { Tone } from "@/lib/soc";
+import type { Tone } from "@/lib/write-up";
 
 export const toneText: Record<Tone, string> = {
 	ok: "text-emerald-400",

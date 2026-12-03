@@ -1,7 +1,7 @@
+import { Disclosure } from "@/components/write-up/section";
+import { StatusBadge } from "@/components/write-up/status-badge";
+import { Stepper } from "@/components/write-up/stepper";
 import { fixes, fixSteps } from "@/lib/soc";
-import { Disclosure } from "./section";
-import { StatusBadge } from "./status-badge";
-import { Stepper } from "./stepper";
 
 export function FixTimeline() {
 	return (

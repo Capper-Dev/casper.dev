@@ -1,4 +1,4 @@
-import type { Status } from "@/lib/soc";
+import type { Status } from "@/lib/write-up";
 import { RichText } from "./rich-text";
 import { StatusBadge } from "./status-badge";
 

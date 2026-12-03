@@ -10,12 +10,12 @@ import {
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { cardClass, labelClass, linkClass } from "@/components/ui/styles";
+import { LiveAgo } from "@/components/write-up/live-ago";
+import { LiveTag } from "@/components/write-up/live-tag";
+import { RichText } from "@/components/write-up/rich-text";
 import { pad2 } from "@/lib/format";
 import { live, minute, soc } from "@/lib/soc";
 import { type LiveView, platformSummary } from "@/lib/soc-live";
-import { LiveAgo } from "./live-ago";
-import { LiveTag } from "./live-tag";
-import { RichText } from "./rich-text";
 
 const icons: Record<(typeof minute.steps)[number]["id"], LucideIcon> = {
 	collect: Inbox,

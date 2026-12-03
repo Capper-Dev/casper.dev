@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { lookup } from "@/lib/soc-glossary";
+import { lookup } from "@/lib/glossary";
 import { Tip } from "./tip";
 
 export function Term({ id, children }: { id: string; children?: string }) {

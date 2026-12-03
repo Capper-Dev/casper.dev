@@ -1,10 +1,10 @@
 import { Check } from "lucide-react";
 import { cardClass, labelClass } from "@/components/ui/styles";
+import { AnnotatedDiagram } from "@/components/write-up/annotated-diagram";
+import { RichText } from "@/components/write-up/rich-text";
+import { Disclosure } from "@/components/write-up/section";
+import { Stepper } from "@/components/write-up/stepper";
 import { aiTriage } from "@/lib/soc";
-import { AnnotatedDiagram } from "./annotated-diagram";
-import { RichText } from "./rich-text";
-import { Disclosure } from "./section";
-import { Stepper } from "./stepper";
 
 const TOP = 24;
 const STRIDE = 100;

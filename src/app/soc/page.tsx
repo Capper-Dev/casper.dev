@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import { AiTriage } from "@/components/soc/ai-triage";
 import { Architecture } from "@/components/soc/architecture";
-import { BulletList } from "@/components/soc/bullet-list";
-import { CardGrid } from "@/components/soc/card-grid";
 import { DetectionsTable } from "@/components/soc/detections-table";
 import { FixTimeline } from "@/components/soc/fix-timeline";
 import { LiveStats } from "@/components/soc/live-stats";
 import { Pipeline } from "@/components/soc/pipeline";
 import { PipelineDetails } from "@/components/soc/pipeline-details";
-import { Section } from "@/components/soc/section";
-import { SectionNav } from "@/components/soc/section-nav";
 import { SocIntro } from "@/components/soc/soc-intro";
 import { TuningCase } from "@/components/soc/tuning-case";
 import { VulnCase } from "@/components/soc/vuln-case";
 import { VulnTimeline } from "@/components/soc/vuln-timeline";
 import { VulnerabilityOverview } from "@/components/soc/vulnerability-overview";
 import { labelClass } from "@/components/ui/styles";
+import { BulletList } from "@/components/write-up/bullet-list";
+import { CardGrid } from "@/components/write-up/card-grid";
+import { Section } from "@/components/write-up/section";
+import { SectionNav } from "@/components/write-up/section-nav";
 import {
 	limitations,
 	ops,

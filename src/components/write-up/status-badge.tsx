@@ -1,5 +1,5 @@
 import { Badge, type BadgeTone } from "@/components/ui/badge";
-import type { Status } from "@/lib/soc";
+import type { Status } from "@/lib/write-up";
 
 const tones: Record<Status, BadgeTone> = {
 	verificeret: "ok",

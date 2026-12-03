@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { cardClass, labelClass } from "@/components/ui/styles";
 import { pad2 } from "@/lib/format";
-import type { Explain } from "@/lib/soc";
+import type { Explain } from "@/lib/write-up";
 import { RichText } from "./rich-text";
 
 const STAGGER_MS = 120;

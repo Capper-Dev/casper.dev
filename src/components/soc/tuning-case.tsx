@@ -1,10 +1,10 @@
 import { StatTile } from "@/components/ui/stat-tile";
 import { labelClass } from "@/components/ui/styles";
+import { Disclosure } from "@/components/write-up/section";
+import { StatusBadge } from "@/components/write-up/status-badge";
+import { Stepper } from "@/components/write-up/stepper";
 import { tuning } from "@/lib/soc";
 import { LateralCase } from "./lateral-case";
-import { Disclosure } from "./section";
-import { StatusBadge } from "./status-badge";
-import { Stepper } from "./stepper";
 
 export function TuningCase() {
 	return (

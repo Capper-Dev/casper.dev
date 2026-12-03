@@ -1,5 +1,5 @@
+import { AnnotatedDiagram } from "@/components/write-up/annotated-diagram";
 import { pipeline } from "@/lib/soc";
-import { AnnotatedDiagram } from "./annotated-diagram";
 
 const BOX_X = 16;
 const BOX_W = 250;

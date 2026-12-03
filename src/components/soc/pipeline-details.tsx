@@ -2,13 +2,13 @@ import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StatTile } from "@/components/ui/stat-tile";
 import { cardClass, labelClass } from "@/components/ui/styles";
+import { LiveTag } from "@/components/write-up/live-tag";
+import { RichText } from "@/components/write-up/rich-text";
+import { StatusBadge } from "@/components/write-up/status-badge";
+import { Hint } from "@/components/write-up/term";
 import { formatNumber } from "@/lib/format";
 import { pipeline } from "@/lib/soc";
 import type { LiveView } from "@/lib/soc-live";
-import { LiveTag } from "./live-tag";
-import { RichText } from "./rich-text";
-import { StatusBadge } from "./status-badge";
-import { Hint } from "./term";
 
 export function PipelineDetails({ view }: { view: LiveView | null }) {
 	const { exposure, minimization, live: liveText } = pipeline;

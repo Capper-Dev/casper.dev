@@ -98,9 +98,15 @@ export function Sparkline({
 export function DayBars({
 	days,
 	label,
+	totalLabel,
+	partLabel,
+	partClass,
 }: {
-	days: { date: string; total: number; high: number }[];
+	days: { date: string; total: number; part: number }[];
 	label: string;
+	totalLabel: string;
+	partLabel: string;
+	partClass: string;
 }) {
 	const max = Math.max(1, ...days.map((d) => d.total));
 	const first = days[0];
@@ -111,21 +117,23 @@ export function DayBars({
 			<div
 				role="img"
 				aria-label={`${label}: ${days
-					.map((d) => `${shortDate(d.date)} ${d.total} (${d.high} høje)`)
+					.map(
+						(d) => `${shortDate(d.date)} ${d.total} (${d.part} ${partLabel})`,
+					)
 					.join(", ")}`}
 				className="flex h-24 items-end gap-0.5"
 			>
 				{days.map((d) => (
 					<span
 						key={d.date}
-						title={`${shortDate(d.date)}: ${formatNumber(d.total)} alerts · ${formatNumber(d.high)} høje`}
+						title={`${shortDate(d.date)}: ${formatNumber(d.total)} ${totalLabel} · ${formatNumber(d.part)} ${partLabel}`}
 						className="flex min-w-0 flex-1 flex-col justify-end overflow-hidden rounded-t-[2px] bg-neutral-700"
 						style={{ height: `${Math.max(2, (d.total / max) * 100)}%` }}
 					>
 						<span
-							className="block bg-red-400"
+							className={`block ${partClass}`}
 							style={{
-								height: `${d.total > 0 ? (d.high / d.total) * 100 : 0}%`,
+								height: `${d.total > 0 ? Math.min(100, (d.part / d.total) * 100) : 0}%`,
 							}}
 						/>
 					</span>

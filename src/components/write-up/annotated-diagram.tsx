@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { Annotation } from "@/lib/soc";
+import type { Annotation } from "@/lib/write-up";
 import { RichText } from "./rich-text";
 
 type Line = {

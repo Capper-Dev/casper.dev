@@ -1,5 +1,5 @@
+import { RichText } from "@/components/write-up/rich-text";
 import { vulnTimeline } from "@/lib/soc";
-import { RichText } from "./rich-text";
 
 export function VulnTimeline() {
 	return (

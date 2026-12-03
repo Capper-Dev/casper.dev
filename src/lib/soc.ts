@@ -1,38 +1,5 @@
 import { plainText } from "./rich-text";
-
-export type Tone = "ok" | "alert";
-
-export type Status =
-	| "verificeret"
-	| "under undersøgelse"
-	| "planlagt"
-	| "fundet og rettet"
-	| "accepteret"
-	| "på pause";
-
-export type Step = {
-	title: string;
-	paragraphs: string[];
-};
-
-export type Annotation = {
-	id: string;
-	title: string;
-	body: string;
-	marker: [number, number];
-	box: [number, number, number, number];
-};
-
-export type Explain = {
-	what: string;
-	why: string;
-	how: string;
-};
-
-type SectionMeta = {
-	title: string;
-	explain?: Explain;
-};
+import type { Annotation, SectionMeta, Status, Step, Tone } from "./write-up";
 
 export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
 
@@ -93,7 +60,7 @@ type Hint = {
 };
 
 const lede =
-	"Mit eget [[soc|SOC]], self-hosted på [[wazuh|Wazuh]] (open source [[siem|SIEM]]/XDR). Det overvåger tre maskiner – en Linux-server og to Windows-[[endpoint|endpoints]] – fanger mistænkelig adfærd med [[sysmon|Sysmon]] og scanner for sårbar software. Det hele ligger bag et privat [[tailscale|Tailscale]]-netværk, så der er 0 offentligt exposed SOC-porte.";
+	"Mit eget [[soc|SOC]], self-hosted på [[wazuh|Wazuh]] (open source [[siem|SIEM]]/XDR). Det overvåger fire maskiner – to Linux-servere og to Windows-[[endpoint|endpoints]] – fanger mistænkelig adfærd med [[sysmon|Sysmon]] og scanner for sårbar software. Det hele ligger bag et privat [[tailscale|Tailscale]]-netværk, så der er 0 offentligt exposed SOC-porte.";
 
 export const soc = {
 	title: "home-soc",
@@ -271,9 +238,9 @@ export const ops: string[] = [
 export const architecture = {
 	title: "home-soc arkitektur",
 	description:
-		"Et privat Tailscale-netværk indeholder serveren soc-01, der kører Wazuh manager, indexer og dashboard og selv har en Wazuh-agent. Indexeren kan kun nås fra serveren selv. Netværket indeholder også to Windows-endpoints, desktop og laptop, der hver kører Wazuh-agent og Sysmon og sender events til manageren over Tailscale. Fra internettet er der ingen exposed SOC-porte. Den eneste offentlige port er Tailscales WireGuard-port.",
+		"Et privat Tailscale-netværk indeholder serveren soc-01, der kører Wazuh manager, indexer og dashboard og selv har en Wazuh-agent. Indexeren kan kun nås fra serveren selv. Netværket indeholder også to Windows-endpoints, desktop og laptop, der hver kører Wazuh-agent og Sysmon og sender events til manageren over Tailscale, og honeypot-serveren, hvis Wazuh-agent også sender events over Tailscale. Fra internettet er der ingen exposed SOC-porte. Den eneste offentlige port på SOC-maskinerne er Tailscales WireGuard-port. Honeypot-serveren er det eneste, der med vilje er åbent mod internettet, på port 22 og 23, og den er isoleret.",
 	width: 400,
-	height: 456,
+	height: 560,
 	internet: "internet",
 	exposure: "ingen exposed SOC-porte",
 	publicPort: "kun wireguard · 41641/udp",
@@ -293,13 +260,21 @@ export const architecture = {
 		{ name: "laptop", os: "windows", agent: "wazuh-agent + sysmon" },
 	],
 	flow: "events · wireguard",
+	honeypot: {
+		name: "honeypot",
+		link: "egen side →",
+		note: "cowrie · bevidst åben · isoleret",
+		port: "port 22/23",
+		portNote: "bevidst åben",
+		events: "agent-events via tailscale",
+	},
 	caption:
-		"Alt kører inde i tailnettet. Endpoints sender events til manageren, og dashboardet kan kun nås via Tailscale.",
+		"Alt kører inde i tailnettet. Endpoints og honeypotten sender events til manageren, og dashboardet kan kun nås via Tailscale. Honeypotten er det eneste, der med vilje er åbent mod internettet.",
 	annotations: [
 		{
 			id: "internet",
 			title: "internettet",
-			body: "Fra internettet er der 0 offentligt exposed SOC-porte. Den eneste offentlige port er Tailscales [[wireguard|WireGuard]]-port (`41641/udp`), og den svarer kun godkendte enheder.",
+			body: "Fra internettet er der 0 offentligt exposed SOC-porte. Den eneste offentlige port på SOC-maskinerne er Tailscales [[wireguard|WireGuard]]-port (`41641/udp`), og den svarer kun godkendte enheder. Honeypotten er undtagelsen: dens port 22/23 er åbne med vilje.",
 			marker: [266, 10],
 			box: [140, 4, 120, 40],
 		},
@@ -308,7 +283,7 @@ export const architecture = {
 			title: "privat netværk",
 			body: "Alt kører i et [[tailscale|Tailscale]]-netværk. Dashboard (`443`), agent-porte (`1514`/`1515`) og Wazuh API (`55000`) er bundet til serverens Tailscale-IP.",
 			marker: [388, 96],
-			box: [8, 96, 384, 356],
+			box: [8, 96, 384, 456],
 		},
 		{
 			id: "server",
@@ -331,21 +306,38 @@ export const architecture = {
 			marker: [382, 372],
 			box: [18, 368, 364, 64],
 		},
+		{
+			id: "honeypot",
+			title: "honeypot",
+			body: "En separat, isoleret server med [[cowrie|Cowrie]] på port 22 og 23 – det eneste, der med vilje er åbent mod internettet. Dens Wazuh-agent sender events til manageren over Tailscale, men containeren, angriberne lander i, kan ikke nå ud. Den har sin egen side.",
+			marker: [382, 470],
+			box: [18, 470, 364, 64],
+		},
 	] satisfies Annotation[],
+	honeypotLink: {
+		text: "Honeypotten sender sine events ind i SOC'et via sin egen Wazuh-agent over Tailscale.",
+		href: "/honeypot",
+		label: "til honeypotten",
+	},
 };
 
 export const live = {
 	tacticsNote:
 		"Command and Control og Lateral Movement var domineret af kendte, harmløse kilder (PowerShell policy-test og .NET NGEN), som nu er tunet væk. Tallene falder, efterhånden som de gamle alerts glider ud af 7-dagesvinduet.",
 	tacticsLink: { href: "#lateral-movement", label: "se triage-casen" },
+	honeypotNote: {
+		text: "Honeypotten har sin egen side, og dens trafik tæller ikke med her.",
+		href: "/honeypot",
+		label: "se honeypotten",
+	},
 	footer:
 		"Aggregerede tal, forsinket mindst 1 time. Signeret med Ed25519 på SOC-serveren og verificeret her før visning. Hjemmesiden har ingen forbindelse ind til SOC'et.",
-	liveTag: "live",
 	updated: "opdateret",
 	unavailable: "Live-data ikke tilgængelig",
 	stale: "data forsinket",
 	weekLabel: "uge over uge",
 	hourlyRange: { start: "−25 t", end: "−1 t" },
+	dailyBars: { total: "alerts", part: "høje" },
 	techniques: "forskellige MITRE-teknikker set",
 	noTactics: "ingen taktikker observeret",
 	periods: { h24: "24 t", d7: "7 d" },
@@ -368,7 +360,7 @@ export const live = {
 	hints: {
 		agents: {
 			title: "agenter",
-			body: "Wazuh-agenter, der er forbundet og sender data lige nu, ud af alle registrerede. Jeg overvåger 3 maskiner i alt. Agent-tallet er aktuelt og ikke forsinket.",
+			body: "Wazuh-agenter, der er forbundet og sender data lige nu, ud af alle registrerede. Jeg overvåger 4 maskiner i alt, inklusive honeypot-serveren. Agent-tallet er aktuelt og ikke forsinket.",
 		},
 		alerts: {
 			title: "alerts",
@@ -406,9 +398,9 @@ export const vulnerabilities = {
 	} satisfies Record<Severity, number>,
 	unscored: 678,
 	baselineNote:
-		"Baseline er målt 1. december 2026 før patching og dækker kun soc-01 og desktop: 3.408 fund i alt, heraf 678 uden score. „Nu“ er live-tal fra alle tre maskiner.",
+		"Baseline er målt 1. december 2026 før patching og dækker kun soc-01 og desktop: 3.408 fund i alt, heraf 678 uden score. „Nu“ er live-tal fra alle fire maskiner.",
 	caveat:
-		"Laptoppen var ikke med i baseline, så „nu“-tallet dækker en maskine mere. Det reelle fald er derfor større.",
+		"Laptoppen og honeypot-serveren var ikke med i baseline, så „nu“-tallet dækker to maskiner mere. Det reelle fald er derfor større.",
 	comparisons: [
 		{ label: "critical", severities: ["critical"], tone: "alert" },
 		{
@@ -562,7 +554,7 @@ export const vulnCase = {
 };
 
 export const stats: Stat[] = [
-	{ label: "overvågede maskiner", value: 3, detail: "1 linux · 2 windows" },
+	{ label: "overvågede maskiner", value: 4, detail: "2 linux · 2 windows" },
 	{ label: "verificerede detections", value: 1, detail: "mitre att&ck" },
 	{ label: "false positives analyseret", value: 4 },
 	{ label: "custom tuning-regler", value: 4, detail: "100100–100103" },
@@ -1090,8 +1082,4 @@ export const roadmap: RoadmapItem[] = [
 		status: "planlagt",
 	},
 	{ title: "CrowdSec", status: "planlagt" },
-	{
-		title: "honeypot – serveren er købt, men ikke koblet på",
-		status: "på pause",
-	},
 ];

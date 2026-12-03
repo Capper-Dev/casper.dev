@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/badge";
+import { RichText } from "@/components/write-up/rich-text";
+import { StatusBadge } from "@/components/write-up/status-badge";
 import { formatNumber } from "@/lib/format";
 import { lateral } from "@/lib/soc";
-import { RichText } from "./rich-text";
-import { StatusBadge } from "./status-badge";
 
 const fills = ["bg-neutral-200", "bg-neutral-500", "bg-neutral-700"];
 

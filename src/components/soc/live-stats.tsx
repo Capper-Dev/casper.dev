@@ -1,14 +1,20 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { cardClass, labelClass } from "@/components/ui/styles";
+import {
+	changeTone,
+	DayBars,
+	Sparkline,
+	signed,
+} from "@/components/write-up/charts";
+import { LiveAgo } from "@/components/write-up/live-ago";
+import { LiveTag } from "@/components/write-up/live-tag";
+import { RichText } from "@/components/write-up/rich-text";
+import { Hint } from "@/components/write-up/term";
 import { formatNumber } from "@/lib/format";
 import { live } from "@/lib/soc";
 import { type LiveView, platformSummary } from "@/lib/soc-live";
 import type { Levels } from "@/lib/soc-stats";
-import { changeTone, DayBars, Sparkline, signed } from "./charts";
-import { LiveAgo } from "./live-ago";
-import { LiveTag } from "./live-tag";
-import { RichText } from "./rich-text";
-import { Hint } from "./term";
 
 type HintKey = keyof typeof live.hints;
 
@@ -48,7 +54,20 @@ function Dot({ className }: { className: string }) {
 }
 
 function Note() {
-	return <p className="text-muted mt-4 text-xs">{live.footer}</p>;
+	return (
+		<>
+			<p className="text-muted mt-4 text-xs">{live.footer}</p>
+			<p className="text-muted mt-2 text-xs">
+				{live.honeypotNote.text}{" "}
+				<Link
+					href={live.honeypotNote.href}
+					className="text-neutral-400 underline decoration-neutral-700 underline-offset-2 transition-colors duration-200 hover:text-white focus-visible:text-white"
+				>
+					{live.honeypotNote.label}
+				</Link>
+			</p>
+		</>
+	);
 }
 
 function hourLabel(generatedAt: string, index: number) {
@@ -175,7 +194,17 @@ export function LiveStats({ view }: { view: LiveView | null }) {
 						{alerts.daily && alerts.daily.length > 0 && (
 							<div className={`${cardClass} p-5`}>
 								<CardTitle hint="daily" stale={stale} />
-								<DayBars days={alerts.daily} label={live.hints.daily.title} />
+								<DayBars
+									days={alerts.daily.map((d) => ({
+										date: d.date,
+										total: d.total,
+										part: d.high,
+									}))}
+									label={live.hints.daily.title}
+									totalLabel={live.dailyBars.total}
+									partLabel={live.dailyBars.part}
+									partClass="bg-red-400"
+								/>
 								<p className="text-muted mt-3 text-xs">
 									{live.weekLabel}:{" "}
 									<span

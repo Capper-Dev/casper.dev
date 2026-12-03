@@ -149,6 +149,50 @@ export const glossary = {
 		term: "human-in-the-loop",
 		body: "En automatisering, hvor et menneske skal godkende, før noget bliver til virkelighed.",
 	},
+	honeypot: {
+		term: "honeypot",
+		body: "En server, der kun findes for at blive angrebet. Alt, angriberne gør, bliver logget, så man kan lære af det – uden at noget rigtigt er i fare.",
+	},
+	cowrie: {
+		term: "Cowrie",
+		body: "En open source honeypot, der lader som om, den er en Linux-server med SSH og Telnet. Angriberne får en falsk shell, og alt, de skriver, bliver logget.",
+	},
+	telnet: {
+		term: "Telnet",
+		body: "En gammel, ukrypteret måde at logge ind på en maskine over netværket. Mange billige routere og kameraer har den stadig åben, og det udnytter botnets.",
+	},
+	egress: {
+		term: "egress",
+		body: "Trafik, der går ud fra en maskine. Blokerer man egress, kan en angriber ikke hente malware ned eller bruge maskinen til at angribe andre.",
+	},
+	botnet: {
+		term: "botnet",
+		body: "Et netværk af inficerede maskiner, som en angriber styrer. Mirai er et kendt botnet, der overtager IoT-enheder som routere og kameraer med svage passwords.",
+	},
+	"kill-chain": {
+		term: "kill chain",
+		body: "Trinene i et angreb, fra første kontakt til målet er nået. Bryder man kæden ét sted, lykkes angrebet ikke.",
+	},
+	busybox: {
+		term: "BusyBox",
+		body: "Et lille program, der samler mange Linux-kommandoer i én fil. Det bruges på næsten alle IoT-enheder, så botnets tjekker efter det.",
+	},
+	capabilities: {
+		term: "capabilities",
+		body: "Linux deler root-rettigheder op i små bidder, fx retten til at ændre netværk. Fjerner man dem alle, kan en proces ikke meget, selv hvis den kører som root.",
+	},
+	fingerprint: {
+		term: "fingeraftryk",
+		body: "En kort, unik kode for en servers nøgle. Ændrer den sig uventet, kan det betyde, at nogen sidder imellem dig og serveren.",
+	},
+	rootcheck: {
+		term: "rootcheck",
+		body: "En ældre Wazuh-funktion, der leder efter tegn på rootkits og trojanske programmer, bl.a. ved at sammenligne systemfiler med kendte tekst-signaturer.",
+	},
+	"dpkg-verify": {
+		term: "dpkg --verify",
+		body: "En kommando, der sammenligner installerede filer med checksummerne i Ubuntus signerede pakker. Afviger en fil, er den blevet ændret.",
+	},
 	authenticode: {
 		term: "Authenticode",
 		body: "Microsofts system til at signere programmer. En gyldig signatur viser, hvem der har udgivet filen, og at den ikke er ændret.",

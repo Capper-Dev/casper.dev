@@ -1,11 +1,11 @@
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cardClass, labelClass } from "@/components/ui/styles";
+import { RichText } from "@/components/write-up/rich-text";
+import { Disclosure } from "@/components/write-up/section";
+import { StatusBadge } from "@/components/write-up/status-badge";
+import { Stepper } from "@/components/write-up/stepper";
 import { vulnCase } from "@/lib/soc";
-import { RichText } from "./rich-text";
-import { Disclosure } from "./section";
-import { StatusBadge } from "./status-badge";
-import { Stepper } from "./stepper";
 
 export function VulnCase() {
 	return (
