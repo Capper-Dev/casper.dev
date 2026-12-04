@@ -1,9 +1,11 @@
-import { Disclosure } from "@/components/write-up/section";
-import { StatusBadge } from "@/components/write-up/status-badge";
-import { Stepper } from "@/components/write-up/stepper";
-import { fixes, fixSteps } from "@/lib/soc";
+import type { Fix } from "@/lib/write-up";
+import { Disclosure } from "./section";
+import { StatusBadge } from "./status-badge";
+import { Stepper } from "./stepper";
 
-export function FixTimeline() {
+export const fixSteps = { found: "opdaget", fix: "løsning" };
+
+export function FixTimeline({ fixes }: { fixes: Fix[] }) {
 	return (
 		<ol className="space-y-3">
 			{fixes.map((f) => (

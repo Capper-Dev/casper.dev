@@ -201,6 +201,22 @@ export const glossary = {
 		term: "Authenticode",
 		body: "Microsofts system til at signere programmer. En gyldig signatur viser, hvem der har udgivet filen, og at den ikke er ændret.",
 	},
+	x25519mlkem768: {
+		term: "X25519MLKEM768",
+		body: "Hybrid nøgleudveksling i TLS: klassisk X25519 kombineret med post-quantum ML-KEM-768. Forbindelsen er sikker, så længe bare én af de to holder.",
+	},
+	"forward-secrecy": {
+		term: "forward secrecy",
+		body: "Hver forbindelse får sin egen midlertidige nøgle. Lækker serverens nøgle senere, kan gammel optaget trafik stadig ikke dekrypteres.",
+	},
+	"harvest-now": {
+		term: "harvest now, decrypt later",
+		body: "En angriber optager krypteret trafik i dag og gemmer den, indtil en kvantecomputer kan bryde krypteringen.",
+	},
+	hsts: {
+		term: "HSTS",
+		body: "HTTP Strict Transport Security. Siger til browseren, at sitet kun må hentes over HTTPS, så en angriber ikke kan nedgradere forbindelsen til HTTP.",
+	},
 } satisfies Record<string, Entry>;
 
 type TermId = keyof typeof glossary;

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { AiTriage } from "@/components/soc/ai-triage";
 import { Architecture } from "@/components/soc/architecture";
 import { DetectionsTable } from "@/components/soc/detections-table";
-import { FixTimeline } from "@/components/soc/fix-timeline";
 import { LiveStats } from "@/components/soc/live-stats";
 import { Pipeline } from "@/components/soc/pipeline";
 import { PipelineDetails } from "@/components/soc/pipeline-details";
@@ -14,9 +13,11 @@ import { VulnerabilityOverview } from "@/components/soc/vulnerability-overview";
 import { labelClass } from "@/components/ui/styles";
 import { BulletList } from "@/components/write-up/bullet-list";
 import { CardGrid } from "@/components/write-up/card-grid";
+import { FixTimeline } from "@/components/write-up/fix-timeline";
 import { Section } from "@/components/write-up/section";
 import { SectionNav } from "@/components/write-up/section-nav";
 import {
+	fixes,
 	limitations,
 	ops,
 	roadmap,
@@ -116,7 +117,7 @@ export default async function SocPage() {
 					</Section>
 
 					<Section {...sectionProps("fixed")}>
-						<FixTimeline />
+						<FixTimeline fixes={fixes} />
 					</Section>
 
 					<Section {...sectionProps("limitations")}>

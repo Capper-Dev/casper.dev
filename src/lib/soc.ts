@@ -1,5 +1,12 @@
 import { plainText } from "./rich-text";
-import type { Annotation, SectionMeta, Status, Step, Tone } from "./write-up";
+import type {
+	Annotation,
+	Fix,
+	SectionMeta,
+	Status,
+	Step,
+	Tone,
+} from "./write-up";
 
 export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
 
@@ -36,12 +43,6 @@ type Card = {
 type Fact = {
 	label: string;
 	value: string;
-};
-
-type Fix = {
-	problem: string;
-	found: string;
-	fix: string;
 };
 
 type Case = {
@@ -1044,8 +1045,6 @@ export const fixes: Fix[] = [
 		fix: "CSP lempet minimalt og kun på én route til WebAssembly-afspilleren: `'wasm-unsafe-eval'` gælder kun `/honeypot`, og resten af sitet beholder den strammere CSP. Det tillader kun WebAssembly, ikke `eval` af JavaScript.",
 	},
 ];
-
-export const fixSteps = { found: "opdaget", fix: "løsning" };
 
 export const limitations: Card[] = [
 	{

@@ -7,10 +7,6 @@ const csp = (wasm: boolean) =>
 
 const securityHeaders = [
 	{ key: "Content-Signal", value: "search=yes, ai-train=no" },
-	{
-		key: "Strict-Transport-Security",
-		value: "max-age=63072000; includeSubDomains; preload",
-	},
 	{ key: "X-Frame-Options", value: "DENY" },
 	{ key: "Content-Security-Policy", value: csp(false) },
 	{ key: "X-Content-Type-Options", value: "nosniff" },

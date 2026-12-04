@@ -35,3 +35,9 @@ export type SectionMeta = {
 export const writeUp = {
 	liveTag: "live",
 };
+
+export type Fix = {
+	problem: string;
+	found: string;
+	fix: string;
+};

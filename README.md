@@ -29,7 +29,7 @@ bun run build
 
 ## Security headers
 
-Set in `next.config.ts`: CSP, HSTS, `X-Frame-Options`, `frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` and `Permissions-Policy`.
+Set in `next.config.ts`: CSP, `X-Frame-Options`, `frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` and `Permissions-Policy`. HSTS is set only in Cloudflare (12 months, `includeSubDomains`), so one policy covers every response, redirects and subdomains included; the whole `.dev` TLD is already HSTS-preloaded.
 
 CSP relaxed minimally and on one route only, for the WebAssembly player: `/honeypot` gets `'wasm-unsafe-eval'` in `script-src` via a route-specific `headers()` rule (it overrides the global CSP header), because the asciinema player runs its terminal emulator as WebAssembly. It permits compiling WebAssembly only, not `eval` of JavaScript. Every other route keeps the stricter CSP without it.
 
