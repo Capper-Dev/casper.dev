@@ -9,7 +9,7 @@ import {
 
 export type LiveHoneypot = { stats: HoneypotStats; stale: boolean };
 
-const BLOB_PATH = "honeypot-stats.json";
+const STORE_KEY = "honeypot-stats.json";
 const STALE_MS = 60 * 60 * 1000;
 
 export function openHoneypotEnvelope(x: unknown): Opened<HoneypotStats> | null {
@@ -17,7 +17,7 @@ export function openHoneypotEnvelope(x: unknown): Opened<HoneypotStats> | null {
 }
 
 export async function readHoneypotStats(): Promise<LiveHoneypot | null> {
-	const stats = await readSigned(BLOB_PATH, openHoneypotEnvelope);
+	const stats = await readSigned(STORE_KEY, openHoneypotEnvelope);
 	if (!stats) return null;
 	return {
 		stats,
@@ -26,5 +26,5 @@ export async function readHoneypotStats(): Promise<LiveHoneypot | null> {
 }
 
 export async function writeHoneypotEnvelope(envelope: Envelope): Promise<void> {
-	await writeSigned(BLOB_PATH, envelope);
+	await writeSigned(STORE_KEY, envelope);
 }

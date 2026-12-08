@@ -13,7 +13,7 @@
 		"test:honeypot": "bun scripts/check-honeypot-stats.ts && bun scripts/check-honeypot-sim.ts && bun scripts/check-casts.ts"
 	},
 	"dependencies": {
-		"@vercel/blob": "^2.9.0",
+		"@upstash/redis": "^1.41.1",
 		"asciinema-player": "3.18.1",
 		"lucide-react": "^1.85.0",
 		"next": "16.4.6",

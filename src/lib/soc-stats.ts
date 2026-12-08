@@ -45,7 +45,7 @@ export type LiveStats = { stats: AnyStats; stale: boolean };
 const MAX_COUNT = 10_000_000;
 const MAX_AGENTS = 100;
 const STALE_MS = { 1: 3 * 60 * 60 * 1000, 2: 60 * 60 * 1000 } as const;
-const BLOB_PATH = "soc-stats.json";
+const STORE_KEY = "soc-stats.json";
 
 const isObj = (x: unknown): x is Record<string, unknown> =>
 	typeof x === "object" && x !== null && !Array.isArray(x);
@@ -128,7 +128,7 @@ export function openEnvelope(x: unknown): Opened<AnyStats> | null {
 }
 
 export async function readStats(): Promise<LiveStats | null> {
-	const stats = await readSigned(BLOB_PATH, openEnvelope);
+	const stats = await readSigned(STORE_KEY, openEnvelope);
 	if (!stats) return null;
 	return {
 		stats,
@@ -137,5 +137,5 @@ export async function readStats(): Promise<LiveStats | null> {
 }
 
 export async function writeEnvelope(envelope: Envelope): Promise<void> {
-	await writeSigned(BLOB_PATH, envelope);
+	await writeSigned(STORE_KEY, envelope);
 }

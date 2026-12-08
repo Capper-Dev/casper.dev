@@ -1,11 +1,11 @@
 import { createPublicKey, type KeyObject, verify } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { readText, writeText } from "./kv";
 
 export type Envelope = { payload: string; sig: string };
 export type Opened<T> = { stats: T; envelope: Envelope };
 
 const MAX_PAYLOAD_BYTES = 16_384;
-const MAX_BLOB_BYTES = 32_768;
+const MAX_STORED_BYTES = 32_768;
 const MAX_BODY = 32_768;
 const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 const MAX_SKEW_MS = 5 * 60 * 1000;
@@ -61,14 +61,8 @@ export async function readSigned<T>(
 	open: (x: unknown) => Opened<T> | null,
 ): Promise<T | null> {
 	try {
-		const result = await get(path, { access: "private", useCache: false });
-		if (result?.statusCode !== 200) return null;
-		if (result.blob.size > MAX_BLOB_BYTES) {
-			await result.stream.cancel();
-			return null;
-		}
-		const raw = await new Response(result.stream).text();
-		return open(JSON.parse(raw))?.stats ?? null;
+		const raw = await readText(path, MAX_STORED_BYTES);
+		return raw === null ? null : (open(JSON.parse(raw))?.stats ?? null);
 	} catch {
 		return null;
 	}
@@ -78,13 +72,7 @@ export async function writeSigned(
 	path: string,
 	envelope: Envelope,
 ): Promise<void> {
-	await put(path, JSON.stringify(envelope), {
-		access: "private",
-		addRandomSuffix: false,
-		allowOverwrite: true,
-		cacheControlMaxAge: 60,
-		contentType: "application/json",
-	});
+	await writeText(path, JSON.stringify(envelope));
 }
 
 const status = (code: number) =>

@@ -78,7 +78,7 @@ export const soc = {
 		"python",
 		"ed25519",
 		"cloudflare waf",
-		"vercel blob",
+		"upstash redis",
 	],
 };
 
@@ -749,14 +749,14 @@ export const lateral = {
 export const pipeline = {
 	title: "live-data-pipeline",
 	description:
-		"Dataflow i én retning: soc-01 pusher signerede tal ud gennem Cloudflare WAF til API-routen på Vercel, som gemmer dem i Vercel Blob. Siden læser fra lageret og verificerer signaturen igen. Der er ingen forbindelse den anden vej, fra hjemmesiden til SOC'et.",
+		"Dataflow i én retning: soc-01 pusher signerede tal ud gennem Cloudflare WAF til API-routen på Vercel, som gemmer dem i Upstash Redis. Siden læser fra lageret og verificerer signaturen igen. Der er ingen forbindelse den anden vej, fra hjemmesiden til SOC'et.",
 	width: 360,
 	height: 544,
 	steps: [
 		{ name: "soc-01", role: "exporter" },
 		{ name: "cloudflare waf", role: "foran sitet" },
 		{ name: "api-route", role: "next.js på vercel" },
-		{ name: "vercel blob", role: "privat lager" },
+		{ name: "upstash redis", role: "privat lager" },
 		{ name: "/soc", role: "denne side" },
 	],
 	links: [
@@ -791,8 +791,8 @@ export const pipeline = {
 			box: [16, 248, 250, 56],
 		},
 		{
-			id: "blob",
-			title: "vercel blob",
+			id: "store",
+			title: "upstash redis",
 			body: "Et privat lager med én envelope: payload og signatur.",
 			marker: [266, 360],
 			box: [16, 360, 250, 56],
